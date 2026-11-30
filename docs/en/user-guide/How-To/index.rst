@@ -34,6 +34,11 @@ There is a new layer group 'configuration' in the project:
 
 .. figure:: images/default_values_organisation_obj_id_selection.png
 
+5. Save your data 
+6. Restart QGIS to have you're default values available
+
+
+.. note:: If you do not restart QGIS you're settings will not be taken into consideration!
 
 .. note:: If you do not have any organisations you first have to import them with the `Interlis Import chapter
  <https://teksi.github.io/wastewater/admin-guide/interlis-io/index.html#interlis-import>`_
