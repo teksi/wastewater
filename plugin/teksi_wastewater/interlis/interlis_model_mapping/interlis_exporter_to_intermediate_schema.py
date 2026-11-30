@@ -3414,7 +3414,7 @@ class InterlisExporterToIntermediateSchema:
                         f"Label of object '{obj_id}' from layer '{layer_name}' is empty and will not be exported"
                     )
                     continue
-                
+
                 t_id = tid_for_obj_id.get(layer_name, {}).get(obj_id, None)
 
                 # Adapt plantype if subtype of Werkplan as VSA-DSS does not yet supports subvalues.
