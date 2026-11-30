@@ -36,6 +36,7 @@ from .utils.various import (
     LoggingHandlerContext,
     logger,
     make_log_path,
+    make_xtflog_path,
 )
 
 
@@ -380,16 +381,18 @@ class InterlisImporterExporter:
                 # QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
                 # )
                 mb.setWindowTitle("Stop exporting")
-                mb.setIcon(QMessageBox.Warning)
+                mb.setIcon(QMessageBox.Icon.Warning)
                 mb.setText(
                     "Stop exporting: Some export checks failed - check the logs for details. (if you have a selection you can still try (click Cancel) "
                 )
                 mb.setInformativeText(
                     f" {results.stats['failed']} failed, {results.stats['ok']} passed"
                 )
-                mb.setStandardButtons(QMessageBox.Ok | QMessageBox.Cancel)
+                mb.setStandardButtons(
+                    QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel
+                )
                 return_value = mb.exec()
-                if return_value == QMessageBox.Ok:
+                if return_value == QMessageBox.StandardButton.Ok:
                     errormsg = "INTERLIS export has been stopped due to failing export checks - see logs for details."
                     logger.info(
                         "INTERLIS export has been stopped due to failing export checks - see logs for details."
@@ -401,7 +404,7 @@ class InterlisImporterExporter:
                         errormsg,
                         None,
                     )
-                elif return_value == QMessageBox.Cancel:
+                elif return_value == QMessageBox.StandardButton.Cancel:
                     logger.info(
                         "INTERLIS export has been continued manually in spite of failing export checks."
                     )
@@ -431,10 +434,14 @@ class InterlisImporterExporter:
 
     def _import_validate_xtf_file(self, xtf_file_input):
         log_path = make_log_path(self.base_log_path, "ilivalidator")
+
+        xtflog_path = make_xtflog_path(self.base_log_path, "ilivalidator")
+
         try:
             self.interlisTools.validate_xtf_data(
                 xtf_file_input,
                 log_path,
+                xtflog_path,
             )
         except CmdException:
             raise InterlisImporterExporterError(
@@ -692,10 +699,14 @@ class InterlisImporterExporter:
                 f"Validating XTF for '{export_model_name}'...",
             )
             log_path = make_log_path(self.base_log_path, f"ilivalidator-{export_model_name}")
+
+            xtflog_path = make_xtflog_path(self.base_log_path, f"ilivalidator-{export_model_name}")
+
             try:
                 self.interlisTools.validate_xtf_data(
                     export_file_name,
                     log_path,
+                    xtflog_path,
                 )
             except CmdException:
                 xtf_export_errors.append(
@@ -739,6 +750,10 @@ class InterlisImporterExporter:
                         cursor.execute(
                             f"TRUNCATE TABLE {config.ABWASSER_SCHEMA}.{row[0]} CASCADE;"
                         )
+                logger.info(f"Re-setting t_id sequence in schema {config.ABWASSER_SCHEMA}")
+                cursor.execute(
+                    f"ALTER SEQUENCE IF EXISTS {config.ABWASSER_SCHEMA}.t_ili2db_seq RESTART WITH 1;"
+                )
 
     def _create_ili_schema(
         self, models, ext_columns_no_constraints=False, create_basket_col=False

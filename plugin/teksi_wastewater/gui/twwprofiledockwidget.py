@@ -208,7 +208,7 @@ class TwwProfileDockWidget(QDockWidget, DOCK_WIDGET_UI):
             QMessageBox.information(
                 self,
                 self.tr("Print function not available"),
-                self.tr("No profile is currently displayed."),
+                self.tr("Print function not available because of missing dependency QtWebKit"),
             )
             return
 
