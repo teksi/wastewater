@@ -388,9 +388,11 @@ class InterlisImporterExporter:
                 mb.setInformativeText(
                     f" {results.stats['failed']} failed, {results.stats['ok']} passed"
                 )
-                mb.setStandardButtons(QMessageBox.Ok | QMessageBox.Cancel)
+                mb.setStandardButtons(
+                    QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Cancel
+                )
                 return_value = mb.exec()
-                if return_value == QMessageBox.Ok:
+                if return_value == QMessageBox.StandardButton.Ok:
                     errormsg = "INTERLIS export has been stopped due to failing export checks - see logs for details."
                     logger.info(
                         "INTERLIS export has been stopped due to failing export checks - see logs for details."
@@ -402,7 +404,7 @@ class InterlisImporterExporter:
                         errormsg,
                         None,
                     )
-                elif return_value == QMessageBox.Cancel:
+                elif return_value == QMessageBox.StandardButton.Cancel:
                     logger.info(
                         "INTERLIS export has been continued manually in spite of failing export checks."
                     )
