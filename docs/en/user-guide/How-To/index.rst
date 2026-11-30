@@ -34,7 +34,7 @@ There is a new layer group 'configuration' in the project:
 
 .. figure:: images/default_values_organisation_obj_id_selection.png
 
-5. Save your data 
+5. Save your data
 6. Restart QGIS to have you're default values available
 
 
