@@ -81,9 +81,7 @@ class TestCatchmentAreaTotals(unittest.TestCase, DbTestBase):
 
     def test_direct_areas_are_not_multiplied_by_upstream_cards(self):
         card, node = self.make_log_card("Main card", 2600100)
-        subordinate, _ = self.make_log_card(
-            "Subordinate card", 2600200, fk_main_structure=card
-        )
+        subordinate, _ = self.make_log_card("Subordinate card", 2600200, fk_main_structure=card)
         upstream, _ = self.make_log_card("Upstream card", 2600300)
         tributary, _ = self.make_log_card("Tributary card", 2600400)
         totals = self.make_totals(node)
@@ -123,20 +121,14 @@ class TestCatchmentAreaTotals(unittest.TestCase, DbTestBase):
         }
         self.assert_totals(totals, expected)
 
-        self.update(
-            "log_card", {"fk_next_special_building": card}, upstream, schema="tww_od"
-        )
+        self.update("log_card", {"fk_next_special_building": card}, upstream, schema="tww_od")
         expected.update(population=80, waste_water_production=3)
         self.assert_totals(totals, expected)
 
         # Two upstream cards in series and then in parallel.
-        self.update(
-            "log_card", {"fk_next_special_building": upstream}, tributary, schema="tww_od"
-        )
+        self.update("log_card", {"fk_next_special_building": upstream}, tributary, schema="tww_od")
         self.assert_totals(totals, expected)
-        self.update(
-            "log_card", {"fk_next_special_building": card}, tributary, schema="tww_od"
-        )
+        self.update("log_card", {"fk_next_special_building": card}, tributary, schema="tww_od")
         self.assert_totals(totals, expected)
 
 
