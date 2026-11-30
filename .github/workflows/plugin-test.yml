@@ -119,9 +119,11 @@ jobs:
 
             xvfb-run -a python -m pytest \
               /usr/src/plugin/tests/dockerised/qgis/test_interlis.py \
+              /usr/src/plugin/tests/qgis/test_swmm_hydraulic_load.py \
               -k "not test_dss_dataset_import_export" \
               -v -c /usr/src/plugin/pytest.ini
           '
+
 
       - name: Reset database
         run: |
