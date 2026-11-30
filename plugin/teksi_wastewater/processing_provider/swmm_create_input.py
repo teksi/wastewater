@@ -43,7 +43,9 @@ __revision__ = "$Format:%H$"
 
 
 class SwmmCreateInputAlgorithm(TwwAlgorithm):
-    """"""
+    """
+    SWMM Create Input File from PAA Network
+    """
 
     DATABASE = "DATABASE"
     TEMPLATE_INP_FILE = "TEMPLATE_INP_FILE"
