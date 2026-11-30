@@ -1152,9 +1152,7 @@ class ProfileHoverManager:
             # The label function writes '?' for a NULL reach-point level.
             entries = [
                 (idx or str(i + 1), None if value == "?" else value)
-                for i, (kind, idx, value) in enumerate(
-                    self._parseLevelLabel(reach_point_label)
-                )
+                for i, (kind, idx, value) in enumerate(self._parseLevelLabel(reach_point_label))
                 if kind == label_kind
             ]
 
@@ -1163,8 +1161,7 @@ class ProfileHoverManager:
             return
 
         texts = [
-            (idx, value if value is not None else self.MISSING_DATA_HTML)
-            for idx, value in entries
+            (idx, value if value is not None else self.MISSING_DATA_HTML) for idx, value in entries
         ]
         if len(texts) == 1:
             lines.append(f"{title}: {texts[0][1]}")
