@@ -115,14 +115,6 @@ CREATE TABLE IF NOT EXISTS tww_diff.tww_review_feature (
             ) = 'object'
         ),
 
-    CONSTRAINT review_feature_operation
-        CHECK (
-            is_created::integer
-            + is_altered::integer
-            + is_deleted::integer
-            = 1
-        ),
-
     CONSTRAINT review_feature_import_values_object
         CHECK (
             jsonb_typeof(import_values) = 'object'
