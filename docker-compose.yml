@@ -32,7 +32,7 @@ services:
       context: .
       dockerfile: plugin/.docker/Dockerfile
       args:
-        QGIS_TEST_VERSION: ${QGIS_TEST_VERSION:-3.44-noble}
+        QGIS_TEST_VERSION: ${QGIS_TEST_VERSION:-4.4-resolute}
     environment:
       ILI_CACHE: /usr/src/.ilicache
     tty: true
