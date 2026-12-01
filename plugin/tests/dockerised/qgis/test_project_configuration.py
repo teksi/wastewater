@@ -11,7 +11,7 @@ from qgis.core import (
 )
 from qgis.testing import start_app
 
-QGS = Path(__file__).resolve().parents[3] / "project" / "teksi_wastewater.qgs"
+QGS = Path(__file__).resolve().parents[4] / "project" / "teksi_wastewater.qgs"
 
 
 @pytest.fixture(scope="module")
