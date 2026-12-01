@@ -38,7 +38,9 @@ __revision__ = "$Format:%H$"
 
 
 class SwmmImportResultsAlgorithm(TwwAlgorithm):
-    """"""
+    """
+    SWMM Import Results into TWW
+    """
 
     RPT_FILE = "RPT_FILE"
     DATABASE = "DATABASE"
