@@ -138,27 +138,27 @@ CREATE MATERIALIZED VIEW tww_app.vw_catchment_area_totals_aggregated AS
 			sum(ca.waste_water_production_dim) AS waste_water_production_dim    -- Not in datamodel (yet)
 		  FROM ca
 			 LEFT JOIN tww_od.log_card lc ON ca.fk_log_card::text = lc.obj_id::text
-			 LEFT JOIN tww_od.log_card main_lc ON main_lc.obj_id::text = lc.fk_main_structure::text
+			 LEFT JOIN tww_od.log_card main_lc ON main_lc.obj_id::text = COALESCE(lc.fk_main_structure, lc.obj_id)::text
 		  GROUP BY main_lc.obj_id
 		)
 		SELECT  lca.parent as obj_id,
 		  lc.fk_pwwf_wastewater_node,
 		  sum(ca_sums_c.population) AS population,
-		  sum(ca_sums_p.surface_area) AS surface_area,
-		  sum(ca_sums_p.surface_imp) AS surface_imp,
-		  sum(ca_sums_p.surface_red) AS surface_red,
+		  max(ca_sums_p.surface_area) AS surface_area,
+		  max(ca_sums_p.surface_imp) AS surface_imp,
+		  max(ca_sums_p.surface_red) AS surface_red,
 		  sum(ca_sums_c.sewer_infiltration_water) AS sewer_infiltration_water,
 		  sum(ca_sums_c.waste_water_production) AS waste_water_production,
 		  sum(ca_sums_c.population_dim) AS population_dim,
-		  sum(ca_sums_p.surface_dim) AS surface_dim,
-		  sum(ca_sums_p.surface_imp_dim) AS surface_imp_dim,
-		  sum(ca_sums_p.surface_red_dim) AS surface_red_dim,
+		  max(ca_sums_p.surface_dim) AS surface_dim,
+		  max(ca_sums_p.surface_imp_dim) AS surface_imp_dim,
+		  max(ca_sums_p.surface_red_dim) AS surface_red_dim,
 		  sum(ca_sums_c.sewer_infiltration_water_dim) AS sewer_infiltration_water_dim,
 		  sum(ca_sums_c.waste_water_production_dim) AS waste_water_production_dim
 		FROM log_card_agg lca
 		  LEFT JOIN tww_od.log_card lc ON lca.parent::text = lc.obj_id::text
 		  LEFT JOIN ca_sums ca_sums_c ON ca_sums_c.obj_id = lca.child -- aggregate values of upstream log cards too
-		  LEFT JOIN ca_sums ca_sums_p ON ca_sums_p.obj_id = lca.parent -- use only direct catchment
+		  LEFT JOIN ca_sums ca_sums_p ON ca_sums_p.obj_id = lca.parent -- use only direct catchment (repeated for each upstream log card)
 		GROUP BY lca.parent,
 		  lc.fk_pwwf_wastewater_node
       )ca_agg
