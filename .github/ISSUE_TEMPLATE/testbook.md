@@ -25,30 +25,37 @@ To start : copy the issue and name it with the correct release candidate and you
 | Setup   | Set Prefix | |
 | Setup   | Set Default values | |
 | Setup   | Change prefix and check if sequences are reset | |
-| Setup   | Copying existing database |  |
-| Setup   | Upgrade to new release 202X.X  |   |
+| -------  | ------- | ---------------------------  |
+| Upgrade | Copying existing database |  |
+| Upgrade | Upgrade to new release 202X.X  |  |
 | -------  | ------- | ---------------------------  |
 | Project | All layers are loading              | |
 | -------  | ------- | ---------------------------  |
-| Translation | All layers and forms are translated to German            | |
-| Translation | All plugin buttons and menues are translated to German            | |
-| Translation | All layers and forms are translated to French   | |
-| Translation | All plugin buttons and menues are translated to French| |
+| Translation | All layers and forms are translated to German | |
+| Translation | All plugin buttons and menues are translated to German | |
+| Translation | All layers and forms are translated to French | |
+| Translation | All plugin buttons and menues are translated to French | |
 | -------  | ------- | ---------------------------  |
-| Edition  | Create a wastewater structure | |
-| Edition  | Create a wastewater node | |
-| Edition  | Create a reach | |
-| Edition  | Split a reach | |
+| Edition wizard | Create a wastewater structure | |
+| Edition wizard | Create a reach connecting two wastewater structures | |
+| -------  | ------- | ---------------------------  |
+| Edition | Create a wastewater structure | |
+| Edition | Create a wastewater node | |
+| Edition | Create a reach | |
+| Edition | Split a reach | |
 | -------  | ------- | ---------------------------  |
 | Topology  | Modify a reach connexion | |
-| Topology  | Refresh topology |   |
+| Topology  | Refresh topology | |
 | -------  | ------- | ---------------------------  |
 | Multiedit  | Edit the owner of a few reaches | |
 | -------  | ------- | ---------------------------  |
-| Export| Export of testdataset to SIA 405 Abwasser 2020.1 | |
-| Export| Export of testdataset to VSA-DSS 2020.1 | |
-| Export| Export of testdataset to VSA-KEK 2020.1 |  |
-| Export| Export of extra organisations |  |
+| Export | Export of testdataset to SIA 405 Abwasser 2020.1 | |
+| Export | Export of testdataset to VSA-DSS 2020.1 | |
+| Export | Export of testdataset to VSA-KEK 2020.1 | |
+| Export | Export of selection to VSA-DSS 2020.1 | |
+| Export | Export of testdataset to VSA-DSS 2020.1 with labels | |
+| Export | Export of selection to VSA-DSS 2020.1 with labels | |
+| Export | Export of extra organisations | |
 | -------  | ------- | ---------------------------  |
 | Import| Import of organisation dataset | |
 | Import| Import of SIA405 Abwasser dataset / testdata set | |
