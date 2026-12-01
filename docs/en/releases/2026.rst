@@ -52,6 +52,17 @@ Adaptions to project file
 
 Bug fixes and performance improvements
 -----------------------------------------
+ - Add standardoid as domain
+ - Remove qgis dependency from cmd
+ - Check that layers are not in edit mode for admin actions
+ - Fix display_fr translation
+ - Fix a bug where overflows couldn't be removed
+ - Fix Error with depth calculation when updating a node or cover
+ - add from and to levels to tww_app.mvw_tww_channel
+ - labels-export-prevent-crash-if-no-labels
+ - Check tww_app.vw_tww_wastewater_node existence
+ - add integrity checks to manual validity checks
+ - Add option to suppress selection dialog on xtf import
 
 For more details see https://github.com/teksi/wastewater/releases/tag/2026.1.0
 
@@ -173,5 +184,24 @@ For Reference see https://github.com/teksi/wastewater/issues/995#issuecomment-48
 
 Bug fixes and performance improvements
 -----------------------------------------
+ - Snapping fails on freshly created wastewater nodes
+ - Handle pg2ili as an app schema and fix roles granting
+ - Drop schema if exists
+ - Support of different SRID - SRID as a parameter
+ - Add indexes for main views
+ - Fix creation of ili schema on import/export
+ - Drop uuid-ossp (as already integrated in Postgres 17)
+ - First steps towards QGIS 4 and QT6
+ - Make error details more accessible https://github.com/teksi/wastewater/pull/971
+ - Fix integrity checker on INTERLIS Export
+ - Separate symbology and labels
+ - Improvements on network refresh
+ - Fix reach view limitations
+
+ - Fix SWMM input creation
+ - Refresh materialized views concurrently
+ - Fix reach point label generation
+ - Provide / fix translations for the plugin
+ - Update wastewater node cache after updating wastewater_structure
 
 For more details see https://github.com/teksi/wastewater/releases/tag/2026.0.1
