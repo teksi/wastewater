@@ -204,4 +204,4 @@ Bug fixes and performance improvements
  - Provide / fix translations for the plugin
  - Update wastewater node cache after updating wastewater_structure
 
-For more details see https://github.com/teksi/wastewater/releases/tag/2026.0.0
+For more details see https://github.com/teksi/wastewater/releases/tag/2026.0.1
