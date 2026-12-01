@@ -6,10 +6,6 @@ Here you can find information about the 2026.x releases of TEKSI wastewater. For
 2026.1.1 Bugfix Release
 ===========================
 
-Bug fixes and performance improvements
------------------------------------------
- - Fix plugin not loading on customized projects
-
 Adaptions to project file
 ----------------------------------------
  - Reactivate labels on the .qgs project
@@ -19,7 +15,12 @@ CI improvements
  - Upgrade CI to ubuntu 26.04
  - Add testbook template
 
+Bug fixes and performance improvements
+-----------------------------------------
+ - Fix plugin not loading on customized projects
+
 For more details see https://github.com/teksi/wastewater/releases/tag/2026.1.1
+
 
 2026.1.0 Minor Release
 ======================
@@ -40,6 +41,15 @@ Documentation
  - Update AG-XX docs
  - Add italian for docs
 
+Extension improvements
+----------------------
+ - Fix Bug in gepknoten and gephaltung agxx export view
+
+Adaptions to project file
+----------------------------------------
+ - fix Elecromechanical in project
+ - fix Generell in project
+
 Bug fixes and performance improvements
 -----------------------------------------
  - Add standardoid as domain
@@ -53,17 +63,6 @@ Bug fixes and performance improvements
  - Check tww_app.vw_tww_wastewater_node existence
  - add integrity checks to manual validity checks
  - Add option to suppress selection dialog on xtf import
-
-
-Extension improvements
-----------------------
- - Fix Bug in gepknoten and gephaltung agxx export view
-
-Adaptions to project file
-----------------------------------------
- - fix Elecromechanical in project
- - fix Generell in project
-
 
 For more details see https://github.com/teksi/wastewater/releases/tag/2026.1.0
 
@@ -116,27 +115,6 @@ Documentation
  - Add docs for `digitizing channel damages <../user-guide/digitizing/digitizingdamages.html>`_
  - Update copyright year
 
-Bug fixes and performance improvements
------------------------------------------
- - Snapping fails on freshly created wastewater nodes
- - Handle pg2ili as an app schema and fix roles granting
- - Drop schema if exists
- - Support of different SRID - SRID as a parameter
- - Add indexes for main views
- - Fix creation of ili schema on import/export
- - Drop uuid-ossp (as already integrated in Postgres 17)
- - First steps towards QGIS 4 and QT6
- - Make error details more accessible https://github.com/teksi/wastewater/pull/971
- - Fix integrity checker on INTERLIS Export
- - Separate symbology and labels
- - Improvements on network refresh
- - Fix reach view limitations
-
- - Fix SWMM input creation
- - Refresh materialized views concurrently
- - Fix reach point label generation
- - Provide / fix translations for the plugin
- - Update wastewater node cache after updating wastewater_structure
 
 Extension improvements
 ----------------------
@@ -203,3 +181,27 @@ Make sure you edit the layer_id in the qgs file to match with what is expected e
  - all fields with value relation: "order by" set to value
 
 For Reference see https://github.com/teksi/wastewater/issues/995#issuecomment-4803889291
+
+Bug fixes and performance improvements
+-----------------------------------------
+ - Snapping fails on freshly created wastewater nodes
+ - Handle pg2ili as an app schema and fix roles granting
+ - Drop schema if exists
+ - Support of different SRID - SRID as a parameter
+ - Add indexes for main views
+ - Fix creation of ili schema on import/export
+ - Drop uuid-ossp (as already integrated in Postgres 17)
+ - First steps towards QGIS 4 and QT6
+ - Make error details more accessible https://github.com/teksi/wastewater/pull/971
+ - Fix integrity checker on INTERLIS Export
+ - Separate symbology and labels
+ - Improvements on network refresh
+ - Fix reach view limitations
+
+ - Fix SWMM input creation
+ - Refresh materialized views concurrently
+ - Fix reach point label generation
+ - Provide / fix translations for the plugin
+ - Update wastewater node cache after updating wastewater_structure
+
+For more details see https://github.com/teksi/wastewater/releases/tag/2026.0.0
