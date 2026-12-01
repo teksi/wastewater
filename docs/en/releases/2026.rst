@@ -50,21 +50,23 @@ Adaptions to project file
  - fix Elecromechanical in project
  - fix Generell in project
 
-Bug fixes and performance improvements
------------------------------------------
- - Add standardoid as domain
- - Remove qgis dependency from cmd
- - Check that layers are not in edit mode for admin actions
- - Fix display_fr translation
- - Fix a bug where overflows couldn't be removed
- - Fix Error with depth calculation when updating a node or cover
- - add from and to levels to tww_app.mvw_tww_channel
- - labels-export-prevent-crash-if-no-labels
- - Check tww_app.vw_tww_wastewater_node existence
- - add integrity checks to manual validity checks
- - Add option to suppress selection dialog on xtf import
 
-For more details see https://github.com/teksi/wastewater/releases/tag/2026.1.0
+.. class:: details open
+
+Bug fixes and performance improvements
+  - Add standardoid as domain in postgres
+  - Remove qgis dependency from cmd
+  - Check that layers are not in edit mode for admin actions
+  - Fix display_fr translation
+  - Fix a bug where overflows couldn't be removed
+  - Fix Error with depth calculation when updating a node or cover
+  - add from and to levels to tww_app.mvw_tww_channel
+  - labels-export-prevent-crash-if-no-labels
+  - Check tww_app.vw_tww_wastewater_node existence
+  - add integrity checks to manual validity checks
+  - Add option to suppress selection dialog on xtf import
+
+  For more details see https://github.com/teksi/wastewater/releases/tag/2026.1.0
 
 
 2026.0.1 Major Release
