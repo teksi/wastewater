@@ -93,9 +93,7 @@ class TestSwmmSubareasState(unittest.TestCase, DbTestBase):
         )
 
     def test_unconnected_catchment_is_not_exported(self):
-        catchment = self.insert(
-            "catchment_area", {"surface_area": 5}, schema="tww_od"
-        )
+        catchment = self.insert("catchment_area", {"surface_area": 5}, schema="tww_od")
         self.assertEqual(
             self.execute(
                 "SELECT count(*) FROM tww_app.swmm_vw_subareas WHERE tag=%s",
