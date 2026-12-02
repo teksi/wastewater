@@ -513,12 +513,12 @@ def vw_tww_import_reach(connection: psycopg.Connection):
         FROM tww_od.reach re
         INNER JOIN tww_od.wastewater_networkelement ne ON ne.obj_id = re.obj_id
         INNER JOIN tww_od.wastewater_structure ws ON ws.obj_id = ne.fk_wastewater_structure
+        INNER JOIN tww_od.channel ch ON ch.obj_id = ws.obj_id
         LEFT JOIN tww_od.import_reach_point_quarantine q_rp_from on re.fk_reach_point_from =q_rp_from.obj_id
-        LEFT JOIN tww_od.import_reach_point_quarantine q_rp_to on re_to.fk_reach_point_to =q_rp_to.obj_id
+        LEFT JOIN tww_od.import_reach_point_quarantine q_rp_to on re.fk_reach_point_to =q_rp_to.obj_id
         LEFT JOIN (
-            SELECT ws_obj_id
+            SELECT obj_id
             , uuidoid
-            , tww_deleted
             FROM tww_od.import_reach_quarantine
             ) q ON q.obj_id = re.obj_id;
     """.format(
@@ -746,13 +746,13 @@ def tww_import_logic(connection: psycopg.Connection):
                     FROM tww_od.wastewater_networkelement ne
                     INNER JOIN tww_od.reach_point rp on rp.fk_wastewater_networkelement =ne.obj_id
                     INNER JOIN tww_od.reach re on re.fk_reach_point_to = rp.obj_id
-                    WHERE ne.fk_wastewater_structure = ws_record.obj_id;
+                    WHERE ne.fk_wastewater_structure = ws_record.ws_obj_id;
                 WHEN NOT NEW.tww_is_inflow THEN
                     SELECT COUNT(rp.obj_id) INTO old_in_outlets
                     FROM tww_od.wastewater_networkelement ne
                     INNER JOIN tww_od.reach_point rp on rp.fk_wastewater_networkelement =ne.obj_id
                     INNER JOIN tww_od.reach re on re.fk_reach_point_from = rp.obj_id
-                    WHERE ne.fk_wastewater_structure = ws_record.obj_id;
+                    WHERE ne.fk_wastewater_structure = ws_record.ws_obj_id;
                 ELSE NULL;
                 END CASE;
 
@@ -761,7 +761,7 @@ def tww_import_logic(connection: psycopg.Connection):
                 INNER JOIN tww_od.import_reach_point_quarantine rp on rp.fk_import_ws_quarantine =ws.uuidoid
                 WHERE ws.uuidoid = NEW.fk_import_ws_quarantine and rp.tww_is_inflow = NEW.tww_is_inflow;
 
-                IF old_in_outlets = 1 AND new_in_outlets = 1 AND ws_record.obj_id IS NOT NULL THEN--auto-assignment possible
+                IF old_in_outlets = 1 AND new_in_outlets = 1 AND ws_record.ws_obj_id IS NOT NULL THEN--auto-assignment possible
                     UPDATE tww_od.reach
                     SET material = NEW.re_material,
                     clear_height = NEW.re_clear_height
@@ -771,7 +771,7 @@ def tww_import_logic(connection: psycopg.Connection):
                       OR (rp.obj_id = re.fk_reach_point_from AND NOT NEW.tww_is_inflow)
                     LEFT JOIN tww_od.wastewater_networkelement wn ON wn.obj_id = rp.fk_wastewater_networkelement
                     LEFT JOIN tww_app.vw_tww_wastewater_structure ws ON ws.obj_id = wn.fk_wastewater_structure
-                    WHERE ws.obj_id = ws_record.obj_id);
+                    WHERE ws.obj_id = ws_record.ws_obj_id);
 
                     {update_rp}
                     RETURN NULL;
@@ -798,12 +798,12 @@ def tww_import_logic(connection: psycopg.Connection):
             comment_skipped=False,
             update_values={
                 "level": """tww_app.calculate_quarantine_level(
-                            rp_record.tww_level_measurement_kind,
-                            rp_record.rp_co_depth,
-                            rp_record.rp_level,
+                            NEW.tww_level_measurement_kind,
+                            NEW.co_depth,
+                            NEW.level,
                             ws_record.co_level,
                             ws_record.ss_upper_elevation,
-                            rp_record.ss_upper_elevation_depth)""",
+                            NEW.ss_upper_elevation_depth)""",
             },
             where_clause=""" obj_id = ( SELECT rp.obj_id
                     FROM tww_od.reach re
@@ -1034,7 +1034,7 @@ BEGIN
 
     -- Skip if any related entries are not okay
     IF check_count > 0 THEN
-        RAISE NOTICE 'Entry %: Not all children are set to ok', ws_record.obj_id;
+        RAISE NOTICE 'Entry %: Not all children are set to ok', ws_record.ws_obj_id;
         RETURN;
     END IF;
 
@@ -1058,14 +1058,14 @@ BEGIN
     -- Check if the record already exists in the live table
     IF EXISTS (
         SELECT 1 FROM tww_od.manhole
-        WHERE obj_id = ws_record.obj_id
+        WHERE obj_id = ws_record.ws_obj_id
         UNION ALL
         SELECT 1 from tww_od.special_structure
-        WHERE obj_id = ws_record.obj_id
+        WHERE obj_id = ws_record.ws_obj_id
     ) THEN
         {update_wsq}
         PERFORM tww_app.set_structure_parts_from_quarantine(ws_record.*);
-        ws_oid := ws_record.obj_id;
+        ws_oid := ws_record.ws_obj_id;
     ELSE
         {insert_wsq}
         PERFORM tww_app.set_structure_parts_from_quarantine(ws_record.*);
@@ -1095,16 +1095,16 @@ BEGIN
 
             UPDATE tww_od.import_reach_quarantine
             SET fk_reach_point_from = rp_record.obj_id
-            WHERE fk_import_rp_quarantine_from = rp_oid;
+            WHERE fk_import_rp_quarantine_from = rp_record.uuidoid;
 
             UPDATE tww_od.import_reach_quarantine
             SET fk_reach_point_to = rp_record.obj_id
-            WHERE fk_import_rp_quarantine_to = rp_oid;
+            WHERE fk_import_rp_quarantine_to = rp_record.uuidoid;
         END IF;
     END LOOP;
 
     -- Step 3: Process import_examination_quarantine
-        UPDATE tww_od.import_damage_ws_quarantine
+        UPDATE tww_od.import_examination_quarantine
             SET fk_wastewater_structure = ws_oid
             WHERE fk_import_ws_quarantine = ws_record.uuidoid;
 
@@ -1129,7 +1129,7 @@ BEGIN
             WHERE fk_import_examination_quarantine = ex_record.uuidoid;
 
         FOR dm_record IN
-            SELECT * FROM tww_od.import_examination_quarantine
+            SELECT * FROM tww_od.import_damage_ws_quarantine
             WHERE fk_import_examination_quarantine = ex_record.uuidoid
         LOOP
             IF EXISTS (
@@ -1244,8 +1244,8 @@ $$;
             insert_values={
                 "level": """tww_app.calculate_quarantine_level(
                             rp_record.tww_level_measurement_kind,
-                            rp_record.rp_co_depth,
-                            rp_record.rp_level,
+                            rp_record.co_depth,
+                            rp_record.level,
                             ws_record.co_level,
                             ws_record.ss_upper_elevation,
                             rp_record.ss_upper_elevation_depth)""",
@@ -1265,8 +1265,8 @@ $$;
             update_values={
                 "level": """tww_app.calculate_quarantine_level(
                             rp_record.tww_level_measurement_kind,
-                            rp_record.rp_co_depth,
-                            rp_record.rp_level,
+                            rp_record.co_depth,
+                            rp_record.level,
                             ws_record.co_level,
                             ws_record.ss_upper_elevation,
                             rp_record.ss_upper_elevation_depth)""",
@@ -1460,5 +1460,14 @@ if __name__ == "__main__":
     pg_service = args.pg_service or os.getenv("PGSERVICE")
     with psycopg.connect(f"service={pg_service}") as conn:
         vw_tww_import_manhole(
+            connection=conn,
+        )
+        vw_tww_import_reach_point(
+            connection=conn,
+        )
+        vw_tww_import_reach(
+            connection=conn,
+        )
+        tww_import_logic(
             connection=conn,
         )

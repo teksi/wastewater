@@ -1,17 +1,17 @@
 CREATE TABLE tww_od.import_ws_quarantine(
   uuidoid uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  ws_obj_id character varying(16),
+  ws_obj_id tww_od.interlis_standardoid,
   ws_type text,
   ws_accessibility integer,
   ws_identifier character varying(20),
   ws_remark character varying(80),
   ws_status integer,
   ws__depth numeric(6,3),
-  wn_obj_id character varying(16),
+  wn_obj_id tww_od.interlis_standardoid,
   wn_bottom_level numeric(7,3),
   _function_hierarchic integer,
   _usage_current integer,
-  co_obj_id character varying(16),
+  co_obj_id tww_od.interlis_standardoid,
   co_situation3d_geometry geometry(POINTZ, {SRID}),
   co_shape integer,
   co_diameter smallint,
@@ -28,19 +28,19 @@ CREATE TABLE tww_od.import_ws_quarantine(
   ss_function integer,
   ss_upper_elevation numeric(7,3),
   ss__upper_elevation_depth numeric(7,3),
-  aa_obj_id character varying(16),
+  aa_obj_id tww_od.interlis_standardoid,
   aa_renovation_demand integer,
   aa_remark text,
   aa_kind integer,
-  be_obj_id character varying(16),
+  be_obj_id tww_od.interlis_standardoid,
   be_kind integer,
   be_renovation_demand integer,
   be_remark text,
-  df_obj_id character varying(16),
+  df_obj_id tww_od.interlis_standardoid,
   df_material smallint,
   df_renovation_demand integer,
   df_remark text,
-  dd_obj_id character varying(16),
+  dd_obj_id tww_od.interlis_standardoid,
   dd_diameter smallint,
   dd_renovation_demand integer,
   dd_remark text,
@@ -58,9 +58,10 @@ COMMENT ON COLUMN tww_od.import_ws_quarantine.tww_level_measurement_kind
 CREATE TABLE  tww_od.import_picture_quarantine
 (
   uuidoid uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  obj_id character varying(16),
+  obj_id tww_od.interlis_standardoid,
   identifier text,
   fk_import_ex_quarantine uuid, --instead of object reference
+  fk_examination character varying(16),
   fk_data_media character varying(16),
   path_relative text,
   remark text
@@ -69,7 +70,7 @@ CREATE TABLE  tww_od.import_picture_quarantine
 
 CREATE TABLE tww_od.import_examination_quarantine (
   uuidoid uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  obj_id character varying(16),
+  obj_id tww_od.interlis_standardoid,
   operator text,
   result text,
   status integer,
@@ -83,7 +84,7 @@ CREATE TABLE tww_od.import_examination_quarantine (
 
 CREATE TABLE tww_od.import_damage_ws_quarantine (
   uuidoid uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  dm_obj_id character varying(16),
+  dm_obj_id tww_od.interlis_standardoid,
   da_fk_examination character varying(16),
   da_comments text,
   da_single_damage_class integer,
@@ -97,7 +98,7 @@ CREATE TABLE tww_od.import_damage_ws_quarantine (
 CREATE TABLE tww_od.import_reach_point_quarantine
 (
   uuidoid uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  obj_id character varying(16) ,
+  obj_id tww_od.interlis_standardoid ,
   elevation_accuracy integer,
   identifier text,
   level numeric(7,3),
@@ -133,7 +134,7 @@ COMMENT ON COLUMN tww_od.import_reach_point_quarantine.tww_position_in_structure
 CREATE TABLE tww_od.import_reach_quarantine
 (
   uuidoid uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  obj_id character varying(16),
+  obj_id tww_od.interlis_standardoid,
   clear_height integer,
   elevation_determination integer,
   horizontal_positioning integer,
@@ -143,10 +144,11 @@ CREATE TABLE tww_od.import_reach_quarantine
   progression3d_geometry geometry(COMPOUNDCURVEZ, {SRID}),
   tww_delta_measurement numeric(7,3),
   remark text,
+  ws_obj_id tww_od.interlis_standardoid,
+  ws_status integer,
   ch_pipe_length integer,
   ch_seepage integer,
   ch_usage_current integer,
-  ws_status integer,
   fk_import_rp_quarantine_from uuid,
   fk_import_rp_quarantine_to uuid,
   fk_reach_point_from character varying(16),
