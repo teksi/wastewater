@@ -496,6 +496,12 @@ class InterlisExporterToIntermediateSchema:
         self._export_re_building_group_disposal()
         self._check_for_stop()
 
+        logger.info(
+            "Exporting TWW.re_measuring_point_reference_station -> ABWASSER.messstelle_referenzstelleassoc"
+        )
+        self._export_re_measuring_point_reference_station()
+        self._check_for_stop()
+
     def _export_vsa_kek(self):
         logger.info("Exporting TWW.examination -> ABWASSER.untersuchung")
         self._export_examination()
@@ -2517,6 +2523,7 @@ class InterlisExporterToIntermediateSchema:
             stammkarte = self.model_classes_interlis.stammkarte(
                 **self.vsa_base_common(row, "stammkarte"),
                 # --- log_card ---
+                hauptbauwerkref=self.get_tid(row.fk_main_structure__REL),
                 steuerung_fernwirkung=self.get_vl(row.control_remote_control__REL),
                 informationsquelle=self.get_vl(row.information_source__REL),
                 sachbearbeiter=row.person_in_charge,
@@ -2831,7 +2838,7 @@ class InterlisExporterToIntermediateSchema:
             logger.info(f"Selection query: {query.statement}")
         for row in query:
 
-            # Before exporting the relation object, check that it use one sublclass of maintenance_event
+            # Before exporting the relation object, check that it use one subclass of maintenance_event
             # supported by DSS
             maintenance_event_obj_id = row.fk_maintenance_event
             dss_supported = False
@@ -2896,6 +2903,36 @@ class InterlisExporterToIntermediateSchema:
                 gebaeudegruppe_entsorgungassocref=self.get_tid(row.fk_building_group__REL),
             )
             self.abwasser_session.add(gebaeudegruppe_entsorgungassoc)
+            print(".", end="")
+        logger.info("done")
+        self.abwasser_session.flush()
+
+    def _export_re_measuring_point_reference_station(self):
+        query = self.tww_session.query(
+            self.model_classes_tww_od.re_measuring_point_reference_station
+        )
+        # if self.filtered:
+        # query = (
+        # query.join(self.model_classes_tww_od.measuring_point)
+        # .join(self.model_classes_tww_od.wastewater_structure)
+        # .join(self.model_classes_tww_od.wastewater_networkelement)
+        # .filter(
+        # self.model_classes_tww_od.wastewater_networkelement.obj_id.in_(self.subset_ids)
+        # )
+        # )
+        # logger.info(f"Selection query: {query.statement}")
+        for row in query:
+            messstelle_referenzstelleassoc = self.model_classes_interlis.messstelle_referenzstelleassoc(
+                # FIELDS TO MAP TO ABWASSER.messstelle_referenzstelleassoc
+                # --- baseclass ---
+                # --- sia405_baseclass ---
+                # this class does not inherit vsa_base_common
+                # **self.vsa_base_common(row, "messstelle_referenzstelleassoc"),
+                # --- messstelle_referenzstelleassoc ---
+                referenzstelleref=self.get_tid(row.fk_reference_station__REL),
+                messstelle_referenzstelleassocref=self.get_tid(row.fk_measuring_point__REL),
+            )
+            self.abwasser_session.add(messstelle_referenzstelleassoc)
             print(".", end="")
         logger.info("done")
         self.abwasser_session.flush()
@@ -3280,7 +3317,7 @@ class InterlisExporterToIntermediateSchema:
                 f"Exporting more than 999999 labels will generate invalid OIDs. Currently exporting {t_id} label of type '{t_type}'."
             )
 
-        return {
+        textpos = {
             "t_id": t_id,
             "t_type": t_type,
             "t_ili_tid": f"{oid_prefix}{shortcut_en}{t_id:06d}",
@@ -3303,9 +3340,18 @@ class InterlisExporterToIntermediateSchema:
             "textinhalt": row["properties"]["LabelText"],
             "bemerkung": None,
         }
+        if self.current_basket:
+            textpos["t_basket"] = self.current_basket.t_id
+
+        return textpos
 
     def _export_label_positions(self):
         logger.info(f"Exporting label positions from {self.labels_file}")
+
+        # SIA405 / DSS / KEK text classes belong to the SIA405_Abwasser topic
+        # (None when baskets are disabled). AG-64 / AG-96 keep their own basket.
+        if not self.is_ag_xx_model:
+            self.current_basket = self.basket_topic_sia405_abwasser
 
         # get oid prefix
         self.oid_prefix = self.get_oid_prefix(self.model_classes_tww_sys.oid_prefixes)
@@ -3357,15 +3403,16 @@ class InterlisExporterToIntermediateSchema:
 
             for label in labels["features"]:
                 layer_name = label["properties"]["Layer"]
-                obj_id = label["properties"]["tww_obj_id"]
+                obj_id = label["properties"].get("tww_obj_id")
 
-                print(f"label[properties]: {label['properties']}")
-
-                if self.subset_ids and obj_id not in self.subset_ids:
-                    logger.warning(
-                        f"Label for {layer_name} `{obj_id}` exists, but that object is not part of the subset export"
-                    )
+                # Labels of non-TWW layers are not annotated with a tww_obj_id
+                if obj_id is None:
+                    logger.debug(f"Label on non-TWW layer '{layer_name}' ignored")
                     continue
+
+                # No check against self.subset_ids here: it holds wastewater network element
+                # ids (reaches and wastewater nodes), while structure and catchment labels carry
+                # their own obj_id. The t_id lookup below already limits labels to exported objects.
 
                 if not label["properties"]["LabelText"]:
                     logger.warning(
@@ -3381,16 +3428,11 @@ class InterlisExporterToIntermediateSchema:
                     continue
 
                 # Adapt plantype if subtype of Werkplan as VSA-DSS does not yet supports subvalues.
-                plantyp = (label["properties"]["scale"],)
-                # ('Werkplan.500',)
-                plantyp_short = str(plantyp)
-                plantyp_short = plantyp_short[2:10]
-                logger.debug(f"Debug Plantyp_short: '{plantyp_short}'")
-                if plantyp_short == "Werkplan":
+                # e.g. 'Werkplan.500' -> 'Werkplan'; other values ('Leitungskataster',
+                # 'Uebersichtsplan.UeP10', ...) are kept as they are.
+                plantyp = label["properties"]["scale"]
+                if plantyp.startswith("Werkplan"):
                     plantyp = "Werkplan"
-                    logger.debug(f"Debug Plantyp adapted '{plantyp}'")
-                else:
-                    logger.debug(f"Debug Plantyp not adapted '{plantyp}'")
 
                 if not self.is_ag_xx_model:
                     if layer_name == "vw_tww_reach":
@@ -3569,10 +3611,10 @@ class InterlisExporterToIntermediateSchema:
                             )
                             continue
 
-                    self.abwasser_session.add(ili_label)
-                    print(".", end="")
-                logger.info("done")
-                self.abwasser_session.flush()
+                self.abwasser_session.add(ili_label)
+                print(".", end="")
+            logger.info("done")
+            self.abwasser_session.flush()
 
         else:
             logger.warning("No labels found - check if labels in tww-layers are activated!")

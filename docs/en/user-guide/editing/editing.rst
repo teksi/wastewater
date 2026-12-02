@@ -5,23 +5,25 @@ Editing of existing data
 
 This represents a guide on how to edit existing data in TWW.
 
-Demo project (chapter / pictures not adjusted to TWW)
------------------------------------------------------
+Demo project
+------------
 
-* Make sure you have imported the demo project with pgAdmin (see the :ref:`database-initialization` chapter)
+* Make sure you have imported the demo project with TMMT (see the :ref:`database-initialization` chapter)
+
 * Open the demo project by going to the main menu and press **Project** --> **Open**  or by pressing ``CTRL``
   + ``O`` at the same time.
 
-.. figure:: images/tww_demoproject_old_selection_.jpg
+.. versionchanged:: 2027.0
+
+.. figure:: images/tww_demoproject.png
    :scale: 50 %
 
-* Login to the database
-
-.. figure:: images/tww_demoproject_old_login.jpg
 
 * You should now have the demo project loaded
 
-.. figure:: images/tww_demoproject_old_overview.jpg
+.. versionchanged:: 2027.0
+
+.. figure:: images/tww_demoproject_overview.png
 
 * The project consists of different layers. Depending on your task what to edit or add you choose the layer.
 
@@ -62,12 +64,15 @@ Synchronize Identifiers of Manholes
 
 .. versionadded:: 2026.0
 
-This feature adapts the synchronization of identifiers, following the idea that identifiers are not null.
+This feature adapts the synchronization of identifiers, following the idea that identifiers should never be null.
 
 For Wastewater structure / Cover / Wastewater nodes, they are kept in sync:
 
-    insert: if only main is provided, all 3 get the same value
-    update: if they were the same and the main changes => all changes
+    INSERT
+		if only main is provided, all 3 get the same value
+
+    UPDATE
+		if they were the same and the main changes => all changes
 
 Implemented behavior for covers:
 
@@ -82,7 +87,7 @@ Implemented behavior for covers:
             if cover with same identifier doesn't exist, then it's created
             if cover with same identifier already exist with identifier, no creation + notification
 
-Plus in general, if there is no cover data, no cover is created
+Plus in general, if there is no cover data, no cover is created.
 
 
 Changing attributes of linear elements (channels)
@@ -340,6 +345,36 @@ Changing Wastewater Structure Type (ws_type)
 In the vw_tww_wastewater_structure form, you can change the subclass of the wastewater structure (e.g. from manhole to special structure or to infiltration installation) with the field **ws_type**. The old subclass-record will be deleted and you must enter those attributes, that are subclass specific. But all connections (they are defined to the class wastewater_structure and not to the subclass) or the obj_id or the identifier will not change.
 
 .. note:: You can not change a point - wastewater structure (e.g. manhole) to a line wastewater structure (channel) or vice versa.
+
+
+.. _visualize_profile_geometry:
+
+.. versionadded:: 2026.0.1
+
+Changing and visualizing a profile_geometry
+-------------------------------------------
+
+Profile geometries can be defined for pipe profiles of **type** special, mouth or open.
+
+The detailpoints can be visualized with a sql-expression, that is already saved in the project.
+
+- right click on any layer an choose "Execute SQL..."
+
+- delete the sql-expression, that is already written in the field and choose in the rightmost tool **visualize profile_geometry**
+
+.. figure:: images/profile_geometry_stored_sql.jpg
+   :scale: 50 %
+
+
+- choose Execute, Load as new layer and enable the Geometry column
+
+.. figure:: images/profile_geometry_load_layer.jpg
+   :scale: 50 %
+
+
+- Load Layer creates a new point layer with the detailpoints. Zoom to the new layer
+
+
 
 
 Split a reach (channel) into different reaches
