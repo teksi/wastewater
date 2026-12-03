@@ -467,7 +467,7 @@ class TeksiWastewaterPlugin:
             )
 
     def enable_symbology_triggers(self):
-        
+
         # Check that layers are not in edit mode
         if self._check_layers_in_edit_mode():
             self.iface.messageBar().pushMessage(
@@ -476,8 +476,7 @@ class TeksiWastewaterPlugin:
                 level=Qgis.Critical,
             )
             return
-        
-        
+
         try:
             DatabaseUtils.enable_symbology_triggers()
             QMessageBox.information(
@@ -494,7 +493,7 @@ class TeksiWastewaterPlugin:
             )
 
     def disable_symbology_triggers(self):
-        
+
         # Check that layers are not in edit mode
         if self._check_layers_in_edit_mode():
             self.iface.messageBar().pushMessage(
@@ -503,7 +502,7 @@ class TeksiWastewaterPlugin:
                 level=Qgis.Critical,
             )
             return
-        
+
         try:
             DatabaseUtils.disable_symbology_triggers()
             QMessageBox.information(
