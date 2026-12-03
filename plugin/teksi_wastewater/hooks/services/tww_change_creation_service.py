@@ -1004,12 +1004,6 @@ class TwwChangeCreationService:
         ] = {}
 
         for effect in effect_document.effects:
-            if not isinstance(
-                effect,
-                UpdateAttributeEffect,
-            ):
-                continue
-
             identity_key = effect.identity.key()
 
             identities_by_key[identity_key] = effect.identity

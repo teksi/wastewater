@@ -3,6 +3,8 @@ from __future__ import annotations
 import logging
 import os
 import socket
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 import tempfile
 from collections.abc import Collection
 from dataclasses import dataclass
@@ -342,13 +344,13 @@ class InterlisImporterExporter:
 
             # Update the sequence values
             self._progress_done_in_scope(progress_scope, 85, "Update sequence values...")
-            self._import_set_od_sequences()
+            self._import_set_od_sequences(session=tww_session)
 
             # Update main_cover and main_wastewater_node
             self._progress_done_in_scope(
                 progress_scope, 90, "Update main cover and refresh materialized views..."
             )
-            self._import_update_main_cover_and_refresh_mat_views()
+            self._import_update_main_cover_and_refresh_mat_views(session=tww_session)
 
             # Validate subclasses after import
             integrityChecker = TWWIntegrityChecker(logger=logger)
@@ -356,13 +358,13 @@ class InterlisImporterExporter:
 
             # Update organisations
             self._progress_done_in_scope(progress_scope, 95, "Set organisations filter...")
-            self._import_manage_organisations()
+            self._import_manage_organisations(session=tww_session)
 
             # Reenable symbology triggers
             self._progress_done_in_scope(
                 progress_scope, 97, "Reenable symbology and modification triggers..."
             )
-            self._import_enable_symbology_and_modification_triggers()
+            self._import_enable_symbology_and_modification_triggers(session=tww_session)
         except Exception:
             # Make sure to re-enable triggers in case an exception occourred
             try:
@@ -845,34 +847,79 @@ class InterlisImporterExporter:
 
         return interlisImporterFromIntermediateSchema.session_tww
 
-    def _import_set_od_sequences(self):
-        logger.info("Set Sequence values")
-        DatabaseUtils.execute("SELECT tww_app.reset_od_seqval();")
+    def _run_query(self, query: str, session: Session | None = None, log_msg: str | None = None):
+        if log_msg:
+            logger.info(log_msg)
+        if session is not None:
+            session.execute(text(query))
+        else:
+            DatabaseUtils.execute(query)
 
-    def _import_manage_organisations(self):
-        logger.info("Update organisation tww_active")
-        DatabaseUtils.execute("SELECT tww_app.set_organisations_active();")
+    def _import_set_od_sequences(self, session: Session | None = None):
+        self._run_query(
+            query="SELECT tww_app.reset_od_seqval();", 
+            session=session, 
+            log_msg="Set Sequence values",
+        )
 
-    def _import_update_main_cover_and_refresh_mat_views(self):
-        with DatabaseUtils.PsycopgConnection() as connection:
-            cursor = connection.cursor()
+    def _import_manage_organisations(self, session: Session | None = None):
+        self._run_query(
+            query="SELECT tww_app.set_organisations_active();", 
+            session=session, 
+            log_msg="Update organisation tww_active",
+        )
 
-            logger.info("Update wastewater structure fk_main_cover")
-            cursor.execute("SELECT tww_app.wastewater_structure_update_fk_main_cover('', True);")
+    def _import_update_main_cover_and_refresh_mat_views(self, session: Session | None = None):
+        queries = (
+            (
+                "SELECT tww_app.wastewater_structure_update_fk_main_cover('', TRUE);",
+                "Update wastewater structure fk_main_cover",
+            ),
+            (
+                "SELECT tww_app.wastewater_structure_update_fk_main_wastewater_node('', TRUE);",
+                "Update wastewater structure fk_main_wastewater_node",
+            ),
+            (
+                "SELECT tww_app.network_refresh_network_simple();",
+                "Refresh network views",
+            ),
+        )
+        for query, log_msg in queries:
+            self._run_query(query=query, session=session,log_msg=log_msg)
+        
 
-            logger.info("Update wastewater structure fk_main_wastewater_node")
-            cursor.execute(
-                "SELECT tww_app.wastewater_structure_update_fk_main_wastewater_node('', True);"
-            )
 
-            logger.info("Refresh materialized views")
-            cursor.execute("SELECT tww_app.network_refresh_network_simple();")
+    def _import_disable_symbology_and_modification_triggers(self, session: Session | None = None):
+        queries = (
+            (
+                "SELECT tww_app.alter_symbology_triggers('disable');",
+                "Disabling symbology triggers",
+            ),
+            (
+                "SELECT tww_app.alter_modification_triggers('disable');",
+                "Disabling modification triggers",
+            ),
+        )
+        for query, log_msg in queries:
+            self._run_query(query=query, session=session,log_msg=log_msg)
 
-    def _import_disable_symbology_and_modification_triggers(self):
-        DatabaseUtils.disable_symbology_triggers()
-        DatabaseUtils.disable_modification_triggers()
-
-    def _import_enable_symbology_and_modification_triggers(self):
+    def _import_enable_symbology_and_modification_triggers(self, session: Session | None = None):
+        queries = (
+            (
+                "SELECT tww_app.alter_symbology_triggers('enable');",
+                "Enabling symbology triggers",
+            ),
+            (
+                "SELECT tww_app.update_wastewater_node_symbology('', TRUE);",
+                "Updating wastewater node symbology",
+            ),
+            (
+                "SELECT tww_app.alter_modification_triggers('enable');",
+                "Enabling modification triggers",
+            ),
+        )
+        for query, log_msg in queries:
+            self._run_query(query=query, session=session,log_msg=log_msg)
         DatabaseUtils.enable_symbology_triggers()
         DatabaseUtils.update_symbology()
         DatabaseUtils.enable_modification_triggers()

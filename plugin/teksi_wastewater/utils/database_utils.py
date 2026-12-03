@@ -5,6 +5,8 @@ import configparser
 import os
 import re
 from collections.abc import Mapping, Sequence
+from sqlalchemy.orm import Session
+from enum import StrEnum
 from typing import Any
 
 from .issues import Issue, IssueLevel
@@ -23,6 +25,16 @@ except ImportError:
     PSYCOPG_VERSION = 2
     DEFAULTS_CONN_ARG = {}
 
+
+
+
+class DatabaseQueryMode(
+    StrEnum,
+):
+    NONE = "none"
+    FETCHONE = "fetchone"
+    FETCHALL = "fetchall"
+    FETCHALL_DICT = "fetchall_dict"
 
 class DatabaseConfig:
     def __init__(self) -> None:
@@ -178,14 +190,31 @@ class DatabaseUtils:
     def execute(
         query: str | sql.Composable,
         params: Sequence[Any] | Mapping[str, Any] | None = None,
+        session: Session | None = None,
+        mode: DatabaseQueryMode | None = DatabaseQueryMode.NONE,
     ) -> None:
+        """
+        Execute one statement.
+
+        A supplied SQLAlchemy session participates in the caller-owned
+        transaction. Otherwise, a standalone Psycopg connection is used.
+        """
+        if session is not None:
+            return DatabaseUtils._execute_session_cursor(
+                session=session,
+                query=query,
+                params=params,
+                mode=mode,
+            )
+        
         with DatabaseUtils.PsycopgConnection() as connection:
             cursor = connection.cursor()
 
-            DatabaseUtils._execute_cursor(
+            return DatabaseUtils._execute_cursor(
                 cursor,
                 query,
                 params,
+                mode,
             )
 
     @staticmethod
@@ -385,10 +414,92 @@ class DatabaseUtils:
         DatabaseUtils.execute("SELECT tww_app.refresh_materialized_views('tww_app', NULL, True);")
 
     @staticmethod
+    def _execute_session_cursor(
+        *,
+        session: Session,
+        query: str | sql.Composable,
+        params: (
+            Sequence[
+                Any,
+            ]
+            | Mapping[
+                str,
+                Any,
+            ]
+            | None
+        ) = None,
+        mode: DatabaseQueryMode | None = DatabaseQueryMode.NONE,
+    ) -> None:
+        """
+        Execute SQL through the DBAPI connection owned by a session.
+
+        This method does not commit, roll back or close the connection.
+        Transaction ownership remains with the session's caller.
+        """
+        session.flush()
+
+        sqlalchemy_connection = (
+            session.connection()
+        )
+
+        dbapi_connection = (
+            DatabaseUtils._dbapi_connection(
+                sqlalchemy_connection,
+            )
+        )
+
+        with dbapi_connection.cursor() as cursor:
+            return DatabaseUtils._execute_cursor(
+                cursor,
+                query,
+                params,
+                mode,
+            )
+
+    @staticmethod
+    def _dbapi_connection(
+        sqlalchemy_connection,
+    ):
+        """
+        Return the driver-level connection owned by SQLAlchemy.
+
+        SQLAlchemy 2 exposes the DBAPI connection through
+        ``driver_connection``. The ``connection`` fallback supports older
+        SQLAlchemy pool proxies.
+        """
+        connection_fairy = (
+            sqlalchemy_connection.connection
+        )
+
+        driver_connection = getattr(
+            connection_fairy,
+            "driver_connection",
+            None,
+        )
+
+        if driver_connection is not None:
+            return driver_connection
+
+        driver_connection = getattr(
+            connection_fairy,
+            "connection",
+            None,
+        )
+
+        if driver_connection is not None:
+            return driver_connection
+
+        raise RuntimeError(
+            "Could not access the DBAPI connection "
+            "owned by the SQLAlchemy session."
+        )
+
+    @staticmethod
     def _execute_cursor(
         cursor,
         query: str | sql.Composable,
         params: Sequence[Any] | Mapping[str, Any] | None = None,
+        mode: DatabaseQueryMode | None = DatabaseQueryMode.NONE,
     ) -> None:
         """
         Execute SQL with optional parameters.
@@ -400,3 +511,36 @@ class DatabaseUtils:
             cursor.execute(query)
         else:
             cursor.execute(query, params)
+
+        if mode == DatabaseQueryMode.NONE:
+            return None
+
+        if mode == DatabaseQueryMode.FETCHONE:
+            return cursor.fetchone()
+
+        if mode == DatabaseQueryMode.FETCHALL:
+            return cursor.fetchall()
+
+        if mode == DatabaseQueryMode.FETCHALL_DICT:
+            rows = cursor.fetchall()
+
+            if cursor.description is None:
+                return []
+
+            column_names = [
+                DatabaseUtils._column_name(
+                    column,
+                )
+                for column in cursor.description
+            ]
+
+            return [
+                dict(
+                    zip(
+                        column_names,
+                        row,
+                        strict=True,
+                    )
+                )
+                for row in rows
+            ]
