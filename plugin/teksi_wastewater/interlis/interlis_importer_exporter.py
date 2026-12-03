@@ -3,14 +3,14 @@ from __future__ import annotations
 import logging
 import os
 import socket
-from sqlalchemy import text
-from sqlalchemy.orm import Session
 import tempfile
 from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
 import requests
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from ..utils.database_utils import DatabaseUtils
 from ..utils.integrity_checker import TWWIntegrityChecker
@@ -857,15 +857,15 @@ class InterlisImporterExporter:
 
     def _import_set_od_sequences(self, session: Session | None = None):
         self._run_query(
-            query="SELECT tww_app.reset_od_seqval();", 
-            session=session, 
+            query="SELECT tww_app.reset_od_seqval();",
+            session=session,
             log_msg="Set Sequence values",
         )
 
     def _import_manage_organisations(self, session: Session | None = None):
         self._run_query(
-            query="SELECT tww_app.set_organisations_active();", 
-            session=session, 
+            query="SELECT tww_app.set_organisations_active();",
+            session=session,
             log_msg="Update organisation tww_active",
         )
 
@@ -885,9 +885,7 @@ class InterlisImporterExporter:
             ),
         )
         for query, log_msg in queries:
-            self._run_query(query=query, session=session,log_msg=log_msg)
-        
-
+            self._run_query(query=query, session=session, log_msg=log_msg)
 
     def _import_disable_symbology_and_modification_triggers(self, session: Session | None = None):
         queries = (
@@ -901,7 +899,7 @@ class InterlisImporterExporter:
             ),
         )
         for query, log_msg in queries:
-            self._run_query(query=query, session=session,log_msg=log_msg)
+            self._run_query(query=query, session=session, log_msg=log_msg)
 
     def _import_enable_symbology_and_modification_triggers(self, session: Session | None = None):
         queries = (
@@ -919,7 +917,7 @@ class InterlisImporterExporter:
             ),
         )
         for query, log_msg in queries:
-            self._run_query(query=query, session=session,log_msg=log_msg)
+            self._run_query(query=query, session=session, log_msg=log_msg)
         DatabaseUtils.enable_symbology_triggers()
         DatabaseUtils.update_symbology()
         DatabaseUtils.enable_modification_triggers()

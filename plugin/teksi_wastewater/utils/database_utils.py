@@ -5,9 +5,10 @@ import configparser
 import os
 import re
 from collections.abc import Mapping, Sequence
-from sqlalchemy.orm import Session
 from enum import StrEnum
 from typing import Any
+
+from sqlalchemy.orm import Session
 
 from .issues import Issue, IssueLevel
 from .plugin_utils import logger
@@ -26,8 +27,6 @@ except ImportError:
     DEFAULTS_CONN_ARG = {}
 
 
-
-
 class DatabaseQueryMode(
     StrEnum,
 ):
@@ -35,6 +34,7 @@ class DatabaseQueryMode(
     FETCHONE = "fetchone"
     FETCHALL = "fetchall"
     FETCHALL_DICT = "fetchall_dict"
+
 
 class DatabaseConfig:
     def __init__(self) -> None:
@@ -206,7 +206,7 @@ class DatabaseUtils:
                 params=params,
                 mode=mode,
             )
-        
+
         with DatabaseUtils.PsycopgConnection() as connection:
             cursor = connection.cursor()
 
@@ -419,9 +419,7 @@ class DatabaseUtils:
         session: Session,
         query: str | sql.Composable,
         params: (
-            Sequence[
-                Any,
-            ]
+            Sequence[Any,]
             | Mapping[
                 str,
                 Any,
@@ -438,14 +436,10 @@ class DatabaseUtils:
         """
         session.flush()
 
-        sqlalchemy_connection = (
-            session.connection()
-        )
+        sqlalchemy_connection = session.connection()
 
-        dbapi_connection = (
-            DatabaseUtils._dbapi_connection(
-                sqlalchemy_connection,
-            )
+        dbapi_connection = DatabaseUtils._dbapi_connection(
+            sqlalchemy_connection,
         )
 
         with dbapi_connection.cursor() as cursor:
@@ -467,9 +461,7 @@ class DatabaseUtils:
         ``driver_connection``. The ``connection`` fallback supports older
         SQLAlchemy pool proxies.
         """
-        connection_fairy = (
-            sqlalchemy_connection.connection
-        )
+        connection_fairy = sqlalchemy_connection.connection
 
         driver_connection = getattr(
             connection_fairy,
@@ -490,8 +482,7 @@ class DatabaseUtils:
             return driver_connection
 
         raise RuntimeError(
-            "Could not access the DBAPI connection "
-            "owned by the SQLAlchemy session."
+            "Could not access the DBAPI connection " "owned by the SQLAlchemy session."
         )
 
     @staticmethod
