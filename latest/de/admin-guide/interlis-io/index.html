@@ -217,23 +217,28 @@ Linux : use the package manager</p>
 <figure class="align-default">
 <img alt="../../_images/tww_interlis_export_selection.png" src="../../_images/tww_interlis_export_selection.png" />
 </figure>
+<div class="admonition note">
+<p class="admonition-title">Bemerkung</p>
+<p>If you choose to export only a selection, some labels may not be included in the export; this is because TWW only processes labels for the data you have explicitly selected — not for items such as manholes that might be included in the export simply because a connected reach was selected. See next chapter Label Export</p>
+</div>
 </section>
 <section id="label-export">
 <h3>Export von Beschriftungen<a class="headerlink" href="#label-export" title="Link to this heading"></a></h3>
+<p>As a rule, labels are not included during data exchange. They may be necessary, however, when data is submitted to a „RegioGIS platform“ that is intended to display labels but does not generate them itself.</p>
+<p>Important: Unlike the data export process—which exports all data from the database for the selected model — only those labels that are visible in the project at the time of export are included (WYSIWYG).</p>
+<p>TWW uses the standard QGIS function to store data from QGIS’s automatic labeling feature. This process involves preparing all labels present in the QGIS project. However, only labels from the layers <cite>vw_tww_wastewater_structure</cite>, <cite>vw_tww_reach</cite>, and <cite>vw_tww_catchment_area</cite> are required for the export. It is advisable to disable (turn off) all other labels (such as those from the official cadastral survey) before performing the export; otherwise, these labels will still be processed — even though they are not exported—which unnecessarily increases processing time.</p>
+<p>To test which labels are exported, it is much faster to use the QGIS „extract labels“ processing tool - rather than repeatedly performing the full export of all data.</p>
 <p>Die Export-Tools können Labelpositionen für verschiedene Massstäbe exportieren. Sie können auswählen, welche Massstäbe Sie exportieren möchten, indem Sie diese auswählen oder die Auswahl aufheben.</p>
 <div class="admonition note">
 <p class="admonition-title">Bemerkung</p>
 <p>Wählen Sie entweder Werkplan 1:500 oder Werkplan 1:250. Letzterer ermöglicht eine genauere Platzierung der Beschriftungen im Maßstab 1:500. Die Auswahl beider Maßstäbe im gleichen Export führt zu doppelten Beschriftungspositionen – vermeiden Sie dies! In der exportierten XTF-Datei lassen sich die Beschriftungen für 1:250 und 1:500 nicht mehr unterscheiden, da beide den Plantyp „Werkplan“ erhalten (derzeit unterstützt VSA-DSS / SIA405 Abwasser 2020.x nur einen Maßstab – dies kann sich in einer zukünftigen Version ändern).</p>
 </div>
-<div class="versionadded">
-<p><span class="versionmodified added">Added in version 2027.0.</span></p>
-</div>
 <div class="admonition note">
 <p class="admonition-title">Bemerkung</p>
-<p>Labels are only created on export, when the corresponding layer of the _Text class has a label definition turned on. If you do not get the expected Abwasserbauwerk_Text, Haltung_Text or Einzugsgebiet_Text data sets check your layer settings and the export logs.</p>
+<p>Labels are only extracted/exported if the opacity is set to 100% in the layer properties under Symbology / Layer Rendering!</p>
 </div>
 <figure class="align-default">
-<img alt="../../_images/label_export_layer_label_must_be_selected_or_exist.png" src="../../_images/label_export_layer_label_must_be_selected_or_exist.png" />
+<img alt="../../_images/label_export_layer_must_be_100percent.png" src="../../_images/label_export_layer_must_be_100percent.png" />
 </figure>
 </section>
 <section id="file-name-and-location">
@@ -367,7 +372,7 @@ Linux : use the package manager</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Bemerkung</p>
-<p>Es gibt eine neue Option, mit der Sie das Überschreiben von Daten vermeiden können, wenn Attribute im Importdatensatz NULL-Werte enthalten. Dadurch bleiben Ihre bereits in der Datenbank vorhandenen Werte erhalten.</p>
+<p>There is an option to avoid overwriting of data when there are NULL values of attributes in the import data set. This will keep your existing values that you already have in the database.</p>
 </div>
 <figure class="align-default">
 <img alt="../../_images/interlis_import_options.png" src="../../_images/interlis_import_options.png" />
@@ -375,7 +380,7 @@ Linux : use the package manager</p>
 <p><strong>Organisationen vor Daten!</strong></p>
 <div class="admonition note">
 <p class="admonition-title">Bemerkung</p>
-<p>Ab der Version 2020 befinden sich alle Organisationen in einem separaten Datensatz und müssen zuerst importiert werden, da sonst eine Reihe von Fehlern bei allen Referenzen wie fk_dataowner, fk_owner, fk_provider usw. auftreten. Laden Sie den VSA-Organisationsdatensatz von <a class="reference external" href="https://www.vsa.ch/models/organisation/vsa_organisationen_2020_1.xtf">https://www.vsa.ch/models/organisation/vsa_organisationen_2020_1.xtf</a> herunter und beginnen Sie mit dem Import dieses Datensatzes. Dieser Datensatz wird regelmäßig aktualisiert. Bitte schauen Sie später noch einmal vorbei (und importieren Sie ihn gegebenenfalls erneut), um Zugriff auf alle verfügbaren Organisationen zu erhalten.</p>
+<p>Starting with DSS version 2020 all organisations are in a separated dataset and need to be imported first, else a bunch of errors will be thrown on all references like fk_dataowner, fk_owner, fk_provider, etc. Download the VSA Organisation data set from <a class="reference external" href="https://www.vsa.ch/models/organisation/vsa_organisationen_2020_1.xtf">https://www.vsa.ch/models/organisation/vsa_organisationen_2020_1.xtf</a> and start with importing that data set. This data set is updated regularly - so please come back and check (and maybe re-import) at a later stage to have access to all available organisation.</p>
 </div>
 <p>Wenn Sie Organisationen haben, die noch nicht in diesem Datensatz enthalten sind, informieren Sie bitte die VSA und reichen Sie einen Antrag auf Aufnahme ein &lt;<a class="reference external" href="https://vsa.ch/fachbereiche-cc/siedlungsentwaesserung/generelle-entwaesserungsplanung/datenmanagement/#Organisationstabelle">https://vsa.ch/fachbereiche-cc/siedlungsentwaesserung/generelle-entwaesserungsplanung/datenmanagement/#Organisationstabelle</a>&gt;_.</p>
 <p>Wenn Sie über weitere eigene lokale Organisationen verfügen, die (noch) nicht im VSA-Organisationsdatensatz enthalten sind, importieren Sie diese, bevor Sie mit dem Import Ihrer Netzwerkdaten beginnen. TV-Inspektionsdaten werden in der Regel zuletzt importiert, da sie auf Ihre Netzwerkdaten verweisen.</p>
