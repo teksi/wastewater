@@ -12,6 +12,8 @@ on:
     branches:
       - main
     paths:
+      - docker-compose.yml
+      - '.env.example'
       - datamodel/**
       - '.github/workflows/datamodel-dumps-documentation.yml'
   workflow_dispatch:

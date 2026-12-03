@@ -9,12 +9,14 @@ on:
     branches:
       - main
     paths:
+      - docker-compose.yml
       - datamodel/**
       - '.github/workflows/datamodel-test.yml'
   pull_request:
     branches:
       - main
     paths:
+      - docker-compose.yml
       - datamodel/**
       - '.github/workflows/datamodel-test.yml'
   workflow_dispatch:
