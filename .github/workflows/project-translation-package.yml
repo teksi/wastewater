@@ -73,6 +73,7 @@ jobs:
         run: ./tx push --source
 
       - name: Compile Translations (fetch translated content)
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
         working-directory: project
         run: |
           ./tx pull -a
