@@ -97,10 +97,12 @@ jobs:
       - name: Initialize container
         run: |
           docker compose up --build -d
-          until docker compose exec db pg_isready -U postgres; do
-            echo "Waiting for PostgreSQL to be ready..."
-            sleep 2
-          done
+          timeout 120s bash -c '
+            until docker compose exec -T db pg_isready -h 127.0.0.1 -U postgres; do
+              echo "Waiting for PostgreSQL to be ready..."
+              sleep 2
+            done
+          '
           # create the database
           docker compose exec db createdb -U postgres ${DB_NAME}
           docker compose run pum \
@@ -115,7 +117,7 @@ jobs:
 
       - name: Docker logs
         if: failure()
-        run: docker compose logs pum
+        run: docker compose logs db pum
 
   static-tests:
     name: Run static tests on datamodel

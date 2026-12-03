@@ -55,10 +55,12 @@ jobs:
 
       - name: Wait for DB
         run: |
-          until docker compose exec db pg_isready -U postgres; do
-            echo "Waiting for PostgreSQL..."
-            sleep 2
-          done
+          timeout 120s bash -c '
+            until docker compose exec -T db pg_isready -h 127.0.0.1 -U postgres; do
+              echo "Waiting for PostgreSQL..."
+              sleep 2
+            done
+          '
 
       - name: Initialize database
         run: |
@@ -90,6 +92,7 @@ jobs:
               -v -c /usr/src/plugin/pytest.ini"
 
       - name: docker logs
+        if: always()
         run: docker compose logs db
 
   plugin-tests-no-qgis:
@@ -124,10 +127,12 @@ jobs:
 
       - name: Wait for DB
         run: |
-          until docker compose exec db pg_isready -U postgres; do
-            echo "Waiting for PostgreSQL..."
-            sleep 2
-          done
+          timeout 120s bash -c '
+            until docker compose exec -T db pg_isready -h 127.0.0.1 -U postgres; do
+              echo "Waiting for PostgreSQL..."
+              sleep 2
+            done
+          '
 
       - name: Init DB
         run: |
@@ -140,4 +145,5 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}
 
       - name: Show logs
+        if: always()
         run: docker compose logs db

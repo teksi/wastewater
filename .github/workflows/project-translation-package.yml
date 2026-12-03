@@ -55,10 +55,12 @@ jobs:
       - name: Start Docker compose
         run: |
           docker compose up --build -d
-          until docker compose exec db pg_isready -U postgres; do
-            echo "Waiting for PostgreSQL to be ready..."
-            sleep 2
-          done
+          timeout 120s bash -c '
+            until docker compose exec -T db pg_isready -h 127.0.0.1 -U postgres; do
+              echo "Waiting for PostgreSQL to be ready..."
+              sleep 2
+            done
+          '
           docker compose exec db createdb -U postgres ${DB_NAME}
           docker compose run pum -vvv -p ${PGSERVICE} -d datamodel install -p SRID 2056
 
@@ -100,3 +102,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
+
+      - name: Docker logs
+        if: failure()
+        run: docker compose logs db
