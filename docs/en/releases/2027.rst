@@ -13,6 +13,7 @@ Here you can find information about the future 2027.x releases of TEKSI wastewat
 
 Main features
 ----------------
+
 - First Version of TEKSI wastewater module for QGIS 4.4 LTR and initialized and upgrade via the PostgreSQL Update Manager (PUM) and the TEKSI Module Management Tool (TMMT).
 
 - Check the `installation guide <../installation-guide/index.html>`__ for more information on how to install TEKSI wastewater module (TWW) via TMMT.
@@ -63,27 +64,32 @@ CI improvements
 
  
 Bug fixes and performance improvements
------------------------------------------
+---------------------------------------
+.. class:: details close
 
-- Refactor logging levels to use IssueLevel enum 
-- Fix Standardoid handling in gep view
-- Fix resize to contents
-- Filter validity issues so only error will yield error dialog
-- Links for Release 2026 docu and missing docu of 2026 features
-- Reset t_ili2db_seq after truncate/recreate
-- fix custom modification yaml parsing
-- fix-TEKSI-Wastewater-Toolbar-naming
-- add tooltips to plugin toolbar
-- Structured text corrections
-- fix-plugin QMessageBox for Qt6
-- Do not delete previously imported data on import
-- Trigger precommit
-- Fix SWMM hydraulic load results import by @Johnny-Kao in #1253
-- Fix INTERLIS export: write labels for SIA405 / DSS / KEK
+The following Bug fixes and performance improvements were made:
+
+  - Refactor logging levels to use IssueLevel enum 
+  - Fix Standardoid handling in gep view
+  - Fix resize to contents
+  - Filter validity issues so only error will yield error dialog
+  - Links for Release 2026 docu and missing docu of 2026 features
+  - Reset t_ili2db_seq after truncate/recreate
+  - fix custom modification yaml parsing
+  - fix-TEKSI-Wastewater-Toolbar-naming
+  - add tooltips to plugin toolbar
+  - Structured text corrections
+  - fix-plugin QMessageBox for Qt6
+  - Do not delete previously imported data on import
+  - Trigger precommit
+  - Fix SWMM hydraulic load results import by @Johnny-Kao in #1253
+  - Fix INTERLIS export: write labels for SIA405 / DSS / KEK
+
+  For more details see https://github.com/teksi/wastewater/releases/tag/2027.0.0
 
 
 Currently you can take a look at its pre-release here:
 
-https://github.com/teksi/wastewater/releases/tag/2027.0.0rc1
+https://github.com/teksi/wastewater/releases/tag/2027.0.0rc4
 
 Official release will be available here https://github.com/teksi/wastewater/releases/tag/2027.0.0
