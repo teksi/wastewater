@@ -131,61 +131,41 @@ class DatabaseUtils:
     def fetchone(
         query: str | sql.Composable,
         params: Sequence[Any] | Mapping[str, Any] | None = None,
+        session: Session | None = None,
     ):
-        with DatabaseUtils.PsycopgConnection() as connection:
-            cursor = connection.cursor()
-
-            DatabaseUtils._execute_cursor(
-                cursor,
-                query,
-                params,
-            )
-
-            return cursor.fetchone()
+        return DatabaseUtils.execute(
+            query,
+            params,
+            session=session,
+            mode=DatabaseQueryMode.FETCHONE,
+        )
 
     @staticmethod
     def fetchall(
         query: str | sql.Composable,
         params: Sequence[Any] | Mapping[str, Any] | None = None,
+        session: Session | None = None,
     ):
-        with DatabaseUtils.PsycopgConnection() as connection:
-            cursor = connection.cursor()
-
-            DatabaseUtils._execute_cursor(
-                cursor,
-                query,
-                params,
-            )
-
-            return cursor.fetchall()
+        return DatabaseUtils.execute(
+            query,
+            params,
+            session=session,
+            mode=DatabaseQueryMode.FETCHALL,
+        )
 
     @staticmethod
     def fetchall_dict(
         query: str | sql.Composable,
         params: Sequence[Any] | Mapping[str, Any] | None = None,
+        session: Session | None = None,
     ) -> list[dict[str, Any]]:
-        with DatabaseUtils.PsycopgConnection() as connection:
-            cursor = connection.cursor()
-
-            DatabaseUtils._execute_cursor(
-                cursor,
-                query,
-                params,
-            )
-
-            rows = cursor.fetchall()
-            column_names = [column[0] for column in cursor.description]
-
-        return [
-            dict(
-                zip(
-                    column_names,
-                    row,
-                )
-            )
-            for row in rows
-        ]
-
+        return DatabaseUtils.execute(
+            query,
+            params,
+            session=session,
+            mode=DatabaseQueryMode.FETCHALL_DICT,
+        )
+        
     @staticmethod
     def execute(
         query: str | sql.Composable,

@@ -434,14 +434,46 @@ class TwwQuarantineRunner:
             self.importer_exporter,
         )
 
-        self.importer_exporter.interlis_import_from_quarantine_to_live(
-            selection_models=selection_models,
-            logs_next_to_file=False,
-            filter_nulls=filter_nulls,
-            srid=context.srid,
-            sessions=import_sessions,
-            show_selection_dialog=False,
-        )
+        try:
+            transaction_ended = False
+            progress_scope = (
+                self.importer_exporter
+                .interlis_import_from_quarantine_to_live(
+                    selection_models=selection_models,
+                    logs_next_to_file=False,
+                    filter_nulls=filter_nulls,
+                    srid=context.srid,
+                    sessions=import_sessions,
+                    show_selection_dialog=False,
+                )
+            )
+
+            import_sessions.live.commit()
+            transaction_ended = True
+
+        except Exception:
+            try:
+                import_sessions.live.rollback()
+                transaction_ended = True
+            except Exception:
+                logger.exception(
+                    "Rollback of the externally managed "
+                    "INTERLIS import transaction failed."
+                )
+
+            raise
+
+        finally:
+            if transaction_ended:
+                self.importer_exporter.reenable_triggers_after_import(
+                    progress_scope,
+                )
+            else:
+                logger.error(
+                    "Triggers could not be restored safely because "
+                    "the externally managed transaction did not "
+                    "commit or roll back successfully."
+                )
 
     def _import_incremental_quarantine_to_live(
         self,

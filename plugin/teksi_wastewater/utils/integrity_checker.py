@@ -1,4 +1,5 @@
 import logging
+from sqlalchemy.orm import Session
 from typing import Any
 
 from ..interlis import config, model_config
@@ -7,11 +8,13 @@ from .issues import CheckResult, Issue, IssueLevel
 
 
 class TWWIntegrityChecker:
-    def __init__(self, models=[], limit_to_selection=False, logger=None):
+    def __init__(self, models=[], limit_to_selection=False, logger=None, session: Session|None= None):
         self.limit_to_selection = limit_to_selection
         self.models = models
         self.check_result = CheckResult()
         self.logger = logger or logging.getLogger(__name__)
+        self.session = session
+
 
     def add_issue(
         self,
@@ -118,55 +121,52 @@ class TWWIntegrityChecker:
         """
         schema_name = config.TWW_OD_SCHEMA
 
-        with DatabaseUtils.PsycopgConnection() as connection:
-            cursor = connection.cursor()
+        rows = DatabaseUtils.fetchall(
+            """
+            SELECT table_name
+            FROM information_schema.tables
+            WHERE table_schema = %s
+                AND table_type = 'BASE TABLE'
+            ORDER BY table_name;
+            """,
+            (schema_name,),
+            session=self.session,
+        )
 
-            cursor.execute(
+        table_names = [row[0] for row in rows]
+
+        nonempty_class_count = 0
+        empty_class_count = 0
+        total_object_count = 0
+
+        for table_name in table_names:
+            query = DatabaseUtils.compose_sql(
                 """
-                SELECT table_name
-                FROM information_schema.tables
-                WHERE table_schema = %s
-                  AND table_type = 'BASE TABLE'
-                ORDER BY table_name;
+                SELECT COUNT(*)
+                FROM {schema_name}.{table_name}
                 """,
-                (schema_name,),
+                schema_name=DatabaseUtils.wrap_identifier(
+                    schema_name,
+                ),
+                table_name=DatabaseUtils.wrap_identifier(
+                    table_name,
+                ),
             )
 
-            table_names = [row[0] for row in cursor.fetchall()]
+            result = DatabaseUtils.fetchone(query,session=self.session)
+            object_count = int(result[0]) if result else 0
 
-            nonempty_class_count = 0
-            empty_class_count = 0
-            total_object_count = 0
+            total_object_count += object_count
 
-            for table_name in table_names:
-                query = DatabaseUtils.compose_sql(
-                    """
-                    SELECT COUNT(*)
-                    FROM {schema_name}.{table_name}
-                    """,
-                    schema_name=DatabaseUtils.wrap_identifier(
-                        schema_name,
-                    ),
-                    table_name=DatabaseUtils.wrap_identifier(
-                        table_name,
-                    ),
-                )
+            if object_count:
+                nonempty_class_count += 1
+            else:
+                empty_class_count += 1
 
-                cursor.execute(query)
-                result = cursor.fetchone()
-                object_count = int(result[0]) if result else 0
-
-                total_object_count += object_count
-
-                if object_count:
-                    nonempty_class_count += 1
-                else:
-                    empty_class_count += 1
-
-                self.add_issue(
-                    f"Number of {table_name} datasets: {object_count}",
-                    level=IssueLevel.INFO,
-                )
+            self.add_issue(
+                f"Number of {table_name} datasets: {object_count}",
+                level=IssueLevel.INFO,
+            )
 
         self.add_issue(
             (
@@ -268,58 +268,55 @@ class TWWIntegrityChecker:
         self.add_issue(f"INTEGRITY CHECK {parent_name} subclass data...", level="info")
         self.add_issue("CONNECTING TO DATABASE...", level="info")
 
-        with DatabaseUtils.PsycopgConnection() as connection:
-            cursor = connection.cursor()
-            cursor.execute(f"SELECT obj_id FROM {schema_name}.{parent_name};")
-            parent_rows = cursor.fetchall()
-            parent_ids = {row[0] for row in parent_rows}
-            self.add_issue(f"Number of {parent_name} datasets: {len(parent_ids)}", level="debug")
 
-            missing_in_subclass = set(parent_ids)
-            missing_in_superclass = {}  # Maps subclass name to orphaned IDs
+        parent_rows = DatabaseUtils.fetchall(f"SELECT obj_id FROM {schema_name}.{parent_name};",session=self.session)
+        parent_ids = {row[0] for row in parent_rows}
+        self.add_issue(f"Number of {parent_name} datasets: {len(parent_ids)}", level="debug")
 
-            for child_name in child_list:
-                cursor.execute(f"SELECT obj_id FROM {schema_name}.{child_name};")
-                child_rows = cursor.fetchall()
-                child_ids = {row[0] for row in child_rows}
-                self.add_issue(
-                    f"Number of {child_name} datasets: {len(child_rows)}", level="debug"
-                )
+        missing_in_subclass = set(parent_ids)
+        missing_in_superclass = {}  # Maps subclass name to orphaned IDs
 
-                missing_in_subclass -= child_ids
+        for child_name in child_list:
+            child_rows = DatabaseUtils.fetchall(f"SELECT obj_id FROM {schema_name}.{child_name};",session=self.session)
+            child_ids = {row[0] for row in child_rows}
+            self.add_issue(
+                f"Number of {child_name} datasets: {len(child_rows)}", level="debug"
+            )
 
-                orphaned = child_ids - parent_ids
-                if orphaned:
-                    missing_in_superclass[child_name] = orphaned
+            missing_in_subclass -= child_ids
 
-            if missing_in_subclass:
+            orphaned = child_ids - parent_ids
+            if orphaned:
+                missing_in_superclass[child_name] = orphaned
+
+        if missing_in_subclass:
+            errormsg += (
+                f"Missing subclass entries for {len(missing_in_subclass)} "
+                f"{schema_name}.{parent_name} objects (IDs: {sorted(missing_in_subclass)})\n"
+            )
+        if missing_in_superclass:
+            for child_name, orphaned_ids in missing_in_superclass.items():
                 errormsg += (
-                    f"Missing subclass entries for {len(missing_in_subclass)} "
-                    f"{schema_name}.{parent_name} objects (IDs: {sorted(missing_in_subclass)})\n"
+                    f"Missing superclass entries for {len(orphaned_ids)} objects in {schema_name}.{child_name} "
+                    f"(IDs: {sorted(orphaned_ids)})\n"
                 )
-            if missing_in_superclass:
-                for child_name, orphaned_ids in missing_in_superclass.items():
-                    errormsg += (
-                        f"Missing superclass entries for {len(orphaned_ids)} objects in {schema_name}.{child_name} "
-                        f"(IDs: {sorted(orphaned_ids)})\n"
-                    )
 
-            if missing_in_subclass or missing_in_superclass:
-                if self.limit_to_selection:
-                    self.add_issue(
-                        f"Overall Subclass Count: {errormsg}. The problem might lie outside the selection"
-                    )
-                else:
-                    self.add_issue(f"Subclass Count error: {errormsg}", level="error")
-                # Return statement added
-                return (True, errormsg, len(missing_in_subclass) + len(missing_in_superclass))
-            else:
+        if missing_in_subclass or missing_in_superclass:
+            if self.limit_to_selection:
                 self.add_issue(
-                    f"OK: number of subclass elements of class {parent_name} OK in schema {schema_name}!",
-                    level="info",
+                    f"Overall Subclass Count: {errormsg}. The problem might lie outside the selection"
                 )
-                # Return statement added
-                return (False, errormsg, len(missing_in_subclass) + len(missing_in_superclass))
+            else:
+                self.add_issue(f"Subclass Count error: {errormsg}", level="error")
+            # Return statement added
+            return (True, errormsg, len(missing_in_subclass) + len(missing_in_superclass))
+        else:
+            self.add_issue(
+                f"OK: number of subclass elements of class {parent_name} OK in schema {schema_name}!",
+                level="info",
+            )
+            # Return statement added
+            return (False, errormsg, len(missing_in_subclass) + len(missing_in_superclass))
 
     def _check_conditions(
         self,
@@ -336,54 +333,52 @@ class TWWIntegrityChecker:
         if not any((check_str, check_null, check_true)):
             raise ValueError("No conditions specified for check_conditions")
 
-        with DatabaseUtils.PsycopgConnection() as connection:
-            cursor = connection.cursor()
-            column_identifier = DatabaseUtils.wrap_identifier(value_name)
-            condition_parts = []
-            params = []
-            if check_str:
 
-                condition_parts.append(
-                    DatabaseUtils.compose_sql(
-                        "{column_name} = %s",
-                        column_name=column_identifier,
-                    )
+        column_identifier = DatabaseUtils.wrap_identifier(value_name)
+        condition_parts = []
+        params = []
+        if check_str:
+
+            condition_parts.append(
+                DatabaseUtils.compose_sql(
+                    "{column_name} = %s",
+                    column_name=column_identifier,
                 )
-                params.append(check_val)
-            if check_null:
-                condition_parts.append(
-                    DatabaseUtils.compose_sql(
-                        "{column_name} IS NULL",
-                        column_name=column_identifier,
-                    )
-                )
-            if check_true:
-                condition_parts.append(
-                    DatabaseUtils.compose_sql(
-                        "{column_name} IS True",
-                        column_name=column_identifier,
-                    )
-                )
-            condition = DatabaseUtils.compose_sql(
-                "(" + " OR ".join(["{}"] * len(condition_parts)) + ")", *condition_parts
             )
-            results = {}
-            for _class in check_classes:
-                query = DatabaseUtils.compose_sql(
-                    """
-                    SELECT COUNT(obj_id) as _count, array_agg(obj_id) as _obj_ids
-                    FROM tww_od.{table_name}
-                    WHERE {condition}
-                    """,
-                    table_name=DatabaseUtils.wrap_identifier(_class),
-                    condition=condition,
+            params.append(check_val)
+        if check_null:
+            condition_parts.append(
+                DatabaseUtils.compose_sql(
+                    "{column_name} IS NULL",
+                    column_name=column_identifier,
                 )
-                cursor.execute(query, params or None)
-                result = cursor.fetchone()
-                class_count = int(result[0]) if result else 0
-                obj_ids_without_val = result[1] if result else []
-                results[_class] = (class_count, obj_ids_without_val)
-            return results
+            )
+        if check_true:
+            condition_parts.append(
+                DatabaseUtils.compose_sql(
+                    "{column_name} IS True",
+                    column_name=column_identifier,
+                )
+            )
+        condition = DatabaseUtils.compose_sql(
+            "(" + " OR ".join(["{}"] * len(condition_parts)) + ")", *condition_parts
+        )
+        results = {}
+        for _class in check_classes:
+            query = DatabaseUtils.compose_sql(
+                """
+                SELECT COUNT(obj_id) as _count, array_agg(obj_id) as _obj_ids
+                FROM tww_od.{table_name}
+                WHERE {condition}
+                """,
+                table_name=DatabaseUtils.wrap_identifier(_class),
+                condition=condition,
+            )
+            result = DatabaseUtils.fetchone(query, params or None, session=self.session)
+            class_count = int(result[0]) if result else 0
+            obj_ids_without_val = result[1] if result else []
+            results[_class] = (class_count, obj_ids_without_val)
+        return results
 
     def _check_available_export_values(
         self,

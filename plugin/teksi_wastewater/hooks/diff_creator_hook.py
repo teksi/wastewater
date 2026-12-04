@@ -105,6 +105,9 @@ from teksi_wastewater.hooks.services.tww_source_runtime_context import (
 from teksi_wastewater.interlis import (
     config,
 )
+from teksi_wastewater.interlis.interlis_model_mapping.model_tww_od import (
+    ModelTwwOd,
+)
 from teksi_wastewater.interlis.interlis_model_mapping.model_tww import (
     ModelTwwVl,
 )
@@ -745,6 +748,7 @@ class Hook(
         relation_lookup = TwwRelationLookupAdapter(
             schema=self.live_schema,
             session_manager=self.session_manager,
+            classes_provider=ModelTwwOd().classes,
         )
 
         resolved_rights = RightsResolver().resolve(

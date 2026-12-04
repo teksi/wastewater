@@ -3,14 +3,14 @@ from __future__ import annotations
 import logging
 import os
 import socket
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 import tempfile
 from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
 import requests
-from sqlalchemy import text
-from sqlalchemy.orm import Session
 
 from ..utils.database_utils import DatabaseUtils
 from ..utils.integrity_checker import TWWIntegrityChecker
@@ -338,8 +338,8 @@ class InterlisImporterExporter:
                     raise InterlisImporterExporterStopped()
                 QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
             else:
-                if sessions is None:
-                    self._progress_done_in_scope(progress_scope, 80, "Commit session...")
+                if sessions is None and tww_session is not None:
+                    self._progress_done_in_scope(progress_scope, 80, "Commit import session...")
                     tww_session.commit()
 
             # Update the sequence values
@@ -353,40 +353,60 @@ class InterlisImporterExporter:
             self._import_update_main_cover_and_refresh_mat_views(session=tww_session)
 
             # Validate subclasses after import
-            integrityChecker = TWWIntegrityChecker(logger=logger)
+            integrityChecker = TWWIntegrityChecker(logger=logger,session=tww_session)
             _ = integrityChecker.run_integrity_checks(raise_err=True)
 
             # Update organisations
             self._progress_done_in_scope(progress_scope, 95, "Set organisations filter...")
             self._import_manage_organisations(session=tww_session)
+            if sessions is None and tww_session is not None:
+                self._progress_done_in_scope(progress_scope, 96, "Commit session before re-enabling symbology triggers...")
+                tww_session.commit()
 
-            # Reenable symbology triggers
-            self._progress_done_in_scope(
-                progress_scope, 97, "Reenable symbology and modification triggers..."
-            )
-            self._import_enable_symbology_and_modification_triggers(session=tww_session)
+
         except Exception:
-            # Make sure to re-enable triggers in case an exception occourred
             try:
                 if sessions is None and tww_session is not None:
                     tww_session.rollback()
-                self._import_enable_symbology_and_modification_triggers()
-            except Exception as enable_trigger_exception:
+
+            except Exception as rollback_exception:
                 logger.error(
-                    f"Symbology triggers couldn't be re-enabled because an exception occourred: '{enable_trigger_exception}'"
+                    f"Rollback of import session failed: '{rollback_exception}'"
                 )
 
             # Raise the original exception for further error handling
             raise
         finally:
-            if sessions is None and tww_session is not None:
-                try:
-                    tww_session.close()
-                except Exception as close_exception:
-                    logger.warning(
-                        "Could not close the INTERLIS import " "session cleanly: %s",
-                        close_exception,
-                    )
+            if sessions is None:
+                if tww_session is not None:
+                    try:
+                        tww_session.close()
+                    except Exception as close_exception:
+                        logger.warning(
+                            "Could not close the INTERLIS import " "session cleanly: %s",
+                            close_exception,
+                        )
+                self.reenable_triggers_after_import(progress_scope)
+            
+        return progress_scope
+
+    def reenable_triggers_after_import(
+        self,
+        progress_scope: ProgressScope | None = None,
+            ):
+        if progress_scope is None:
+            progress_scope = ProgressScope()
+        try:
+            # Reenable symbology triggers
+            self._progress_done_in_scope(
+                progress_scope, 97, "Reenable symbology and modification triggers..."
+            )
+            self._import_enable_symbology_and_modification_triggers() 
+        except Exception as enable_trigger_exception:
+            logger.error(
+                f"Symbology triggers couldn't be re-enabled because an exception occurred: '{enable_trigger_exception}'"
+            )
+            raise
         self._progress_done_in_scope(progress_scope, 100)
         logger.info("INTERLIS import finished.")
 
@@ -850,22 +870,19 @@ class InterlisImporterExporter:
     def _run_query(self, query: str, session: Session | None = None, log_msg: str | None = None):
         if log_msg:
             logger.info(log_msg)
-        if session is not None:
-            session.execute(text(query))
-        else:
-            DatabaseUtils.execute(query)
+        DatabaseUtils.execute(query, session=session)
 
     def _import_set_od_sequences(self, session: Session | None = None):
         self._run_query(
-            query="SELECT tww_app.reset_od_seqval();",
-            session=session,
+            query="SELECT tww_app.reset_od_seqval();", 
+            session=session, 
             log_msg="Set Sequence values",
         )
 
     def _import_manage_organisations(self, session: Session | None = None):
         self._run_query(
-            query="SELECT tww_app.set_organisations_active();",
-            session=session,
+            query="SELECT tww_app.set_organisations_active();", 
+            session=session, 
             log_msg="Update organisation tww_active",
         )
 
@@ -885,7 +902,9 @@ class InterlisImporterExporter:
             ),
         )
         for query, log_msg in queries:
-            self._run_query(query=query, session=session, log_msg=log_msg)
+            self._run_query(query=query, session=session,log_msg=log_msg)
+        
+
 
     def _import_disable_symbology_and_modification_triggers(self, session: Session | None = None):
         queries = (
@@ -899,7 +918,7 @@ class InterlisImporterExporter:
             ),
         )
         for query, log_msg in queries:
-            self._run_query(query=query, session=session, log_msg=log_msg)
+            self._run_query(query=query, session=session,log_msg=log_msg)
 
     def _import_enable_symbology_and_modification_triggers(self, session: Session | None = None):
         queries = (
@@ -917,10 +936,7 @@ class InterlisImporterExporter:
             ),
         )
         for query, log_msg in queries:
-            self._run_query(query=query, session=session, log_msg=log_msg)
-        DatabaseUtils.enable_symbology_triggers()
-        DatabaseUtils.update_symbology()
-        DatabaseUtils.enable_modification_triggers()
+            self._run_query(query=query, session=session,log_msg=log_msg)
 
     def _export_labels_file(
         self,
