@@ -200,6 +200,7 @@ You can check the protocol window and the text logs for further details.
      - ``*.ilivalidator-MODELNAME.log``
 
 .. versionadded:: 2027.0
+
    * - INTERLIS validation IliVErrors xtflog
      - Validation of the created xtf file(s) with ilivalidator
      - ``*.ilivalidator-MODELNAME.log.xtf``
