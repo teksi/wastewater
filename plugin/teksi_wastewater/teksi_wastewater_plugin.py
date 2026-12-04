@@ -467,6 +467,16 @@ class TeksiWastewaterPlugin:
             )
 
     def enable_symbology_triggers(self):
+
+        # Check that layers are not in edit mode
+        if self._check_layers_in_edit_mode():
+            self.iface.messageBar().pushMessage(
+                "Error",
+                "Cannot enable Symbology Triggers while layers are in edit mode. Please save or discard your edits first.",
+                level=Qgis.Critical,
+            )
+            return
+
         try:
             DatabaseUtils.enable_symbology_triggers()
             QMessageBox.information(
@@ -483,6 +493,16 @@ class TeksiWastewaterPlugin:
             )
 
     def disable_symbology_triggers(self):
+
+        # Check that layers are not in edit mode
+        if self._check_layers_in_edit_mode():
+            self.iface.messageBar().pushMessage(
+                "Error",
+                "Cannot disable Symbology Triggers while layers are in edit mode. Please save or discard your edits first.",
+                level=Qgis.Critical,
+            )
+            return
+
         try:
             DatabaseUtils.disable_symbology_triggers()
             QMessageBox.information(
@@ -499,6 +519,15 @@ class TeksiWastewaterPlugin:
             )
 
     def refresh_materialized_views(self):
+        # Check that layers are not in edit mode
+        if self._check_layers_in_edit_mode():
+            self.iface.messageBar().pushMessage(
+                "Error",
+                "Cannot disable Symbology Triggers while layers are in edit mode. Please save or discard your edits first.",
+                level=Qgis.Critical,
+            )
+            return
+
         try:
             DatabaseUtils.refresh_matviews()
             QMessageBox.information(
