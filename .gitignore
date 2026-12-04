@@ -12,6 +12,7 @@ project/*.qgs~
 
 plugin/teksi_wastewater/libs/
 plugin/teksi_wastewater/interlis/bin
+plugin/teksi_wastewater/interlis/utils/modelbaker/iliwrapper/bin
 plugin*.zip
 plugin*.tar.gz
 
@@ -20,3 +21,7 @@ plugin*.tar.gz
 .pycache
 __pycache__
 .DS_Store
+.cursor
+.agent
+.claude/
+CLAUDE.md
