@@ -528,7 +528,6 @@ class TeksiWastewaterPlugin:
             )
             return
 
-        
         try:
             DatabaseUtils.refresh_matviews()
             QMessageBox.information(
