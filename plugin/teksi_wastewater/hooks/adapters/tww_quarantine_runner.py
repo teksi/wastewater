@@ -453,8 +453,9 @@ class TwwQuarantineRunner:
                 import_sessions.live.rollback()
                 transaction_ended = True
             except Exception:
-                logger.exception(
-                    "Rollback of the externally managed " "INTERLIS import transaction failed."
+                self.logger.error(
+                    "Rollback of the externally managed "
+                    "INTERLIS import transaction failed."
                 )
 
             raise
@@ -465,7 +466,7 @@ class TwwQuarantineRunner:
                     progress_scope,
                 )
             else:
-                logger.error(
+                self.logger.error(
                     "Triggers could not be restored safely because "
                     "the externally managed transaction did not "
                     "commit or roll back successfully."
