@@ -165,7 +165,7 @@ class DatabaseUtils:
             session=session,
             mode=DatabaseQueryMode.FETCHALL_DICT,
         )
-        
+
     @staticmethod
     def execute(
         query: str | sql.Composable,

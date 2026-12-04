@@ -1,6 +1,7 @@
 import logging
-from sqlalchemy.orm import Session
 from typing import Any
+
+from sqlalchemy.orm import Session
 
 from ..interlis import config, model_config
 from .database_utils import DatabaseUtils
@@ -8,13 +9,14 @@ from .issues import CheckResult, Issue, IssueLevel
 
 
 class TWWIntegrityChecker:
-    def __init__(self, models=[], limit_to_selection=False, logger=None, session: Session|None= None):
+    def __init__(
+        self, models=[], limit_to_selection=False, logger=None, session: Session | None = None
+    ):
         self.limit_to_selection = limit_to_selection
         self.models = models
         self.check_result = CheckResult()
         self.logger = logger or logging.getLogger(__name__)
         self.session = session
-
 
     def add_issue(
         self,
@@ -153,7 +155,7 @@ class TWWIntegrityChecker:
                 ),
             )
 
-            result = DatabaseUtils.fetchone(query,session=self.session)
+            result = DatabaseUtils.fetchone(query, session=self.session)
             object_count = int(result[0]) if result else 0
 
             total_object_count += object_count
@@ -268,8 +270,9 @@ class TWWIntegrityChecker:
         self.add_issue(f"INTEGRITY CHECK {parent_name} subclass data...", level="info")
         self.add_issue("CONNECTING TO DATABASE...", level="info")
 
-
-        parent_rows = DatabaseUtils.fetchall(f"SELECT obj_id FROM {schema_name}.{parent_name};",session=self.session)
+        parent_rows = DatabaseUtils.fetchall(
+            f"SELECT obj_id FROM {schema_name}.{parent_name};", session=self.session
+        )
         parent_ids = {row[0] for row in parent_rows}
         self.add_issue(f"Number of {parent_name} datasets: {len(parent_ids)}", level="debug")
 
@@ -277,11 +280,11 @@ class TWWIntegrityChecker:
         missing_in_superclass = {}  # Maps subclass name to orphaned IDs
 
         for child_name in child_list:
-            child_rows = DatabaseUtils.fetchall(f"SELECT obj_id FROM {schema_name}.{child_name};",session=self.session)
-            child_ids = {row[0] for row in child_rows}
-            self.add_issue(
-                f"Number of {child_name} datasets: {len(child_rows)}", level="debug"
+            child_rows = DatabaseUtils.fetchall(
+                f"SELECT obj_id FROM {schema_name}.{child_name};", session=self.session
             )
+            child_ids = {row[0] for row in child_rows}
+            self.add_issue(f"Number of {child_name} datasets: {len(child_rows)}", level="debug")
 
             missing_in_subclass -= child_ids
 
@@ -332,7 +335,6 @@ class TWWIntegrityChecker:
         check_str = check_val is not None
         if not any((check_str, check_null, check_true)):
             raise ValueError("No conditions specified for check_conditions")
-
 
         column_identifier = DatabaseUtils.wrap_identifier(value_name)
         condition_parts = []

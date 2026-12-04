@@ -7,7 +7,6 @@ from typing import Any
 
 from sqlalchemy import and_, inspect, join, or_, select
 from sqlalchemy.orm import ColumnProperty
-
 from teksi_hooks.capabilities.relation_lookup import (
     RelationLookupCapability,
 )
@@ -158,14 +157,18 @@ class TwwRelationLookupAdapter(
             "obj_id",
         )
 
-        statement = select(
-            identity_attribute.expression,
-        ).select_from(
-            self._mapper_from(
-                related_mapper,
+        statement = (
+            select(
+                identity_attribute.expression,
             )
-        ).where(
-            related_attribute_property.expression == value,
+            .select_from(
+                self._mapper_from(
+                    related_mapper,
+                )
+            )
+            .where(
+                related_attribute_property.expression == value,
+            )
         )
 
         with self.session_manager.projection_scope() as session_context:
@@ -200,8 +203,7 @@ class TwwRelationLookupAdapter(
         """
 
         self.logger.debug(
-            "Fetching current canonical object: "
-            "class_id=%r, identity_attributes=%r.",
+            "Fetching current canonical object: " "class_id=%r, identity_attributes=%r.",
             identity.class_id,
             dict(
                 identity.attributes,
@@ -326,16 +328,12 @@ class TwwRelationLookupAdapter(
                     ),
                     batch_size,
                 ):
-                    identity_batch = grouped_identities[
-                        batch_start : batch_start + batch_size
-                    ]
+                    identity_batch = grouped_identities[batch_start : batch_start + batch_size]
 
                     batch_results = self._current_objects_batch(
                         session=session,
                         class_id=class_id,
-                        identity_attribute_names=(
-                            identity_attribute_names
-                        ),
+                        identity_attribute_names=(identity_attribute_names),
                         identities=identity_batch,
                         include_geometry=include_geometry,
                     )
@@ -345,8 +343,7 @@ class TwwRelationLookupAdapter(
                     )
 
         self.logger.debug(
-            "Loaded %s canonical objects for %s requested "
-            "identities using %s lookup groups.",
+            "Loaded %s canonical objects for %s requested " "identities using %s lookup groups.",
             sum(result is not None for result in results.values()),
             len(
                 results,
@@ -440,10 +437,7 @@ class TwwRelationLookupAdapter(
         for column_property in mapper.column_attrs:
             attribute_name = column_property.key
 
-            if (
-                attribute_name in identity_attribute_names
-                or attribute_name == "last_modification"
-            ):
+            if attribute_name in identity_attribute_names or attribute_name == "last_modification":
                 continue
 
             if not include_geometry and self._is_geometry(
@@ -458,9 +452,7 @@ class TwwRelationLookupAdapter(
                 ),
             )
 
-        statement = select(
-            *(expression for _, expression in selected)
-        ).select_from(
+        statement = select(*(expression for _, expression in selected)).select_from(
             self._mapper_from(
                 mapper,
             )
@@ -469,10 +461,7 @@ class TwwRelationLookupAdapter(
         if identity_attribute_names == ("obj_id",):
             statement = statement.where(
                 identity_properties[0].expression.in_(
-                    [
-                        identity.attributes["obj_id"]
-                        for identity in identities
-                    ]
+                    [identity.attributes["obj_id"] for identity in identities]
                 ),
             )
 
@@ -501,8 +490,7 @@ class TwwRelationLookupAdapter(
             )
 
         self.logger.debug(
-            "Bulk-loading %s canonical objects from %r.%r "
-            "using identity attributes %r.",
+            "Bulk-loading %s canonical objects from %r.%r " "using identity attributes %r.",
             len(
                 identities,
             ),
@@ -511,9 +499,7 @@ class TwwRelationLookupAdapter(
             identity_attribute_names,
         )
 
-        column_names = tuple(
-            name for name, _ in selected
-        )
+        column_names = tuple(name for name, _ in selected)
 
         identities_by_values: dict[
             tuple,
@@ -529,18 +515,14 @@ class TwwRelationLookupAdapter(
                 )
 
             values_key = tuple(
-                identity.attributes[attribute_name]
-                for attribute_name in identity_attribute_names
+                identity.attributes[attribute_name] for attribute_name in identity_attribute_names
             )
 
             existing_identity = identities_by_values.get(
                 values_key,
             )
 
-            if (
-                existing_identity is not None
-                and existing_identity != identity
-            ):
+            if existing_identity is not None and existing_identity != identity:
                 raise ValueError(
                     "Several canonical identities produced the "
                     f"same identity values {values_key!r}."
@@ -553,9 +535,7 @@ class TwwRelationLookupAdapter(
             CanonicalObject | None,
         ] = {identity.key(): None for identity in identities}
 
-        matched_values_keys: set[
-            tuple,
-        ] = set()
+        matched_values_keys: set[tuple,] = set()
 
         for result_row in session.execute(
             statement,
@@ -742,16 +722,17 @@ class TwwRelationLookupAdapter(
 
         if not matching_mappers:
             raise ValueError(
-                f"No canonical ORM class is mapped to table "
-                f"{self.schema!r}.{class_id!r}."
+                f"No canonical ORM class is mapped to table " f"{self.schema!r}.{class_id!r}."
             )
 
-        if len(
-            matching_mappers,
-        ) > 1:
+        if (
+            len(
+                matching_mappers,
+            )
+            > 1
+        ):
             raise RuntimeError(
-                "Several canonical ORM classes map to table "
-                f"{self.schema!r}.{class_id!r}."
+                "Several canonical ORM classes map to table " f"{self.schema!r}.{class_id!r}."
             )
 
         mapped_class = matching_mappers[0].class_
@@ -775,9 +756,7 @@ class TwwRelationLookupAdapter(
         classes = source() if callable(source) else source
 
         if not classes:
-            raise RuntimeError(
-                "The canonical ORM model has no mapped classes."
-            )
+            raise RuntimeError("The canonical ORM model has no mapped classes.")
 
         sample = None
 
@@ -835,8 +814,7 @@ class TwwRelationLookupAdapter(
             type,
         ):
             raise RuntimeError(
-                "Could not obtain a sample canonical ORM class "
-                "from the classes provider."
+                "Could not obtain a sample canonical ORM class " "from the classes provider."
             )
 
         return inspect(

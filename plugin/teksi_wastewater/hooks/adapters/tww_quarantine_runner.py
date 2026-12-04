@@ -436,16 +436,13 @@ class TwwQuarantineRunner:
 
         try:
             transaction_ended = False
-            progress_scope = (
-                self.importer_exporter
-                .interlis_import_from_quarantine_to_live(
-                    selection_models=selection_models,
-                    logs_next_to_file=False,
-                    filter_nulls=filter_nulls,
-                    srid=context.srid,
-                    sessions=import_sessions,
-                    show_selection_dialog=False,
-                )
+            progress_scope = self.importer_exporter.interlis_import_from_quarantine_to_live(
+                selection_models=selection_models,
+                logs_next_to_file=False,
+                filter_nulls=filter_nulls,
+                srid=context.srid,
+                sessions=import_sessions,
+                show_selection_dialog=False,
             )
 
             import_sessions.live.commit()
@@ -457,8 +454,7 @@ class TwwQuarantineRunner:
                 transaction_ended = True
             except Exception:
                 logger.exception(
-                    "Rollback of the externally managed "
-                    "INTERLIS import transaction failed."
+                    "Rollback of the externally managed " "INTERLIS import transaction failed."
                 )
 
             raise

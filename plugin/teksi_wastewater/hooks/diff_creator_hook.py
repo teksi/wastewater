@@ -105,11 +105,11 @@ from teksi_wastewater.hooks.services.tww_source_runtime_context import (
 from teksi_wastewater.interlis import (
     config,
 )
-from teksi_wastewater.interlis.interlis_model_mapping.model_tww_od import (
-    ModelTwwOd,
-)
 from teksi_wastewater.interlis.interlis_model_mapping.model_tww import (
     ModelTwwVl,
+)
+from teksi_wastewater.interlis.interlis_model_mapping.model_tww_od import (
+    ModelTwwOd,
 )
 from teksi_wastewater.interlis.model_config import TwwInterlisModelSelection
 
