@@ -454,8 +454,7 @@ class TwwQuarantineRunner:
                 transaction_ended = True
             except Exception:
                 self.logger.error(
-                    "Rollback of the externally managed "
-                    "INTERLIS import transaction failed."
+                    "Rollback of the externally managed " "INTERLIS import transaction failed."
                 )
 
             raise
