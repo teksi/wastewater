@@ -17,13 +17,20 @@ Main features
 
 - Check the `installation guide <../installation-guide/index.html>`__ for more information on how to install TEKSI wastewater module (TWW) via TMMT.
 
-- Added xtf error log of ilivalidator also (not only the --log version), so that you can directly use the updated QGIS XTFlogChecker plugin to visualize the errors and easily correct them.
+- `Added xtf error log of ilivalidator <../en/admin-guide/interlis-io/index.html#error-logs>__ also (not only the --log version), so that you can directly use the updated QGIS XTFlogChecker plugin to visualize the errors and easily correct them.
+- Add m:n table measuring_point to data model
+- Update model_tww_od with re_measuring_point_reference_station
+- Add log card.main structureref on import & export
+- `Snapping on DigitizeDrainageChannels <../en/user-guide/digitizing/digitizingdrainagechannel.html>__
+
 
 Documentation
 --------------
 
-Bug fixes and performance improvements
------------------------------------------
+- Add docs for digitizing channel damages
+- Add Docs on how to translate an xtf from french to german
+- Reorder release years in documentation
+- update-2026.x release notes
 
 Extension improvements
 ----------------------
@@ -32,11 +39,10 @@ Extension improvements
 Adaptions to project file
 ----------------------------------------
 
-
  The following new views have been integrated in this release:
 
 
- * xxx
+- Fix outdated field references and expressions in the QGIS project
 
  Please export and use the corresponding :literal:`* \ .qml` files to integrate them into your existing TWW 2026 project files
 
@@ -46,6 +52,35 @@ Adaptions to project file
  - xxx
 
  For Reference see
+ 
+CI improvements
+---------------
+
+- Add GitHub pull request auto labelling
+- Add small info to 2026.1.1 to check doc publication process
+- Add bandit check
+- Don't run auto labeller on PR from distant repositories
+
+ 
+Bug fixes and performance improvements
+-----------------------------------------
+
+- Refactor logging levels to use IssueLevel enum 
+- Fix Standardoid handling in gep view
+- Fix resize to contents
+- Filter validity issues so only error will yield error dialog
+- Links for Release 2026 docu and missing docu of 2026 features
+- Reset t_ili2db_seq after truncate/recreate
+- fix custom modification yaml parsing
+- fix-TEKSI-Wastewater-Toolbar-naming
+- add tooltips to plugin toolbar
+- Structured text corrections
+- fix-plugin QMessageBox for Qt6
+- Do not delete previously imported data on import
+- Trigger precommit
+- Fix SWMM hydraulic load results import by @Johnny-Kao in #1253
+- Fix INTERLIS export: write labels for SIA405 / DSS / KEK
+
 
 Currently you can take a look at its pre-release here:
 
