@@ -53,7 +53,7 @@ Adaptions to project file
  - xxx
 
  For Reference see
- 
+
 CI improvements
 ---------------
 
@@ -62,14 +62,14 @@ CI improvements
 - Add bandit check
 - Don't run auto labeller on PR from distant repositories
 
- 
+
 Bug fixes and performance improvements
 ---------------------------------------
 .. class:: details close
 
 The following Bug fixes and performance improvements were made:
 
-  - Refactor logging levels to use IssueLevel enum 
+  - Refactor logging levels to use IssueLevel enum
   - Fix Standardoid handling in gep view
   - Fix resize to contents
   - Filter validity issues so only error will yield error dialog
