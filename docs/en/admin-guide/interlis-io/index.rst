@@ -100,21 +100,29 @@ If you have an active selection in the nodes and/or reaches layer, you can choos
 
 .. figure:: images/tww_interlis_export_selection.png
 
+.. note::
+   If you choose to export only a selection, some labels may not be included in the export; this is because TWW only processes labels for the data you have explicitly selected — not for items such as manholes that might be included in the export simply because a connected reach was selected. See next chapter Label Export
 
 Label export
 ------------
+
+As a rule, labels are not included during data exchange. They may be necessary, however, when data is submitted to a "RegioGIS platform" that is intended to display labels but does not generate them itself.
+
+Important: Unlike the data export process—which exports all data from the database for the selected model — only those labels that are visible in the project at the time of export are included (WYSIWYG).
+
+TWW uses the standard QGIS function to store data from QGIS’s automatic labeling feature. This process involves preparing all labels present in the QGIS project. However, only labels from the layers `vw_tww_wastewater_structure`, `vw_tww_reach`, and `vw_tww_catchment_area` are required for the export. It is advisable to disable (turn off) all other labels (such as those from the official cadastral survey) before performing the export; otherwise, these labels will still be processed — even though they are not exported—which unnecessarily increases processing time.
+
+To test which labels are exported, it is much faster to use the QGIS "extract labels" processing tool - rather than repeatedly performing the full export of all data.
 
 The export tools is capable of exporting label positions for different scales. You can choose which scales you are interested in exporting by selected/deselecting them.
 
 .. note::
    Only choose either Werkplan 1:500 or Werkplan 1:250. The latter may give you a more accurarte placement while printing labels in the scale 1:500. Choosing both scales will give you duplicate label positions - so avoid this! You will not be able to distinguish anymore which are the labels for 1:250 and 1:500 in the exported xtf file as both will get the plantype = "Werkplan" (currently VSA-DSS / SIA405 Abwasser 2020.x only supports one scale - this might change in a future release).
 
-.. versionadded:: 2027.0
-
 .. note::
-   Labels are only created on export, when the corresponding layer of the _Text class has a label definition turned on. If you do not get the expected Abwasserbauwerk_Text, Haltung_Text or Einzugsgebiet_Text data sets check your layer settings and the export logs.
+   Labels are only extracted/exported if the opacity is set to 100% in the layer properties under Symbology / Layer Rendering!
 
-.. figure::  images/label_export_layer_label_must_be_selected_or_exist.png
+.. figure::  images/label_export_layer_must_be_100percent.png
 
 File name and location
 ----------------------
@@ -243,14 +251,14 @@ To import `xtf`files, click on the `INTERLIS import` button and navigate to the 
    Note that windows file pathes with empty strings in the directory path or filename are not supported at the moment.
 
 .. note::
-   There is a new option that you can avoid overwriting of data when there are NULL values of attributes in the import data set. This will keep your existing values that you already have in the database.
+   There is an option to avoid overwriting of data when there are NULL values of attributes in the import data set. This will keep your existing values that you already have in the database.
 
 .. figure:: images/interlis_import_options.png
 
 **Organisations before data !**
 
 .. note::
-   Starting with release 2020 all organisations are in a separated dataset and need to be imported first, else a bunch of errors will be thrown on all references like fk_dataowner, fk_owner, fk_provider, etc. Download the VSA Organisation data set from https://www.vsa.ch/models/organisation/vsa_organisationen_2020_1.xtf and start with importing that data set. This data set is updated regularly - so please come back and check (and maybe re-import) at a later stage to have access to all available organisation.
+   Starting with DSS version 2020 all organisations are in a separated dataset and need to be imported first, else a bunch of errors will be thrown on all references like fk_dataowner, fk_owner, fk_provider, etc. Download the VSA Organisation data set from https://www.vsa.ch/models/organisation/vsa_organisationen_2020_1.xtf and start with importing that data set. This data set is updated regularly - so please come back and check (and maybe re-import) at a later stage to have access to all available organisation.
 
 If you have organisations that are not yet in that data set `please inform the VSA and hand in an application to be added <https://vsa.ch/fachbereiche-cc/siedlungsentwaesserung/generelle-entwaesserungsplanung/datenmanagement/#Organisationstabelle>`_.
 

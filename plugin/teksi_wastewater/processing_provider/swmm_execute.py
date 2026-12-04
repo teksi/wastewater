@@ -42,7 +42,9 @@ __revision__ = "$Format:%H$"
 
 
 class SwmmExecuteAlgorithm(TwwAlgorithm):
-    """"""
+    """
+    Launch a SWMM Simulation from TWW
+    """
 
     INP_FILE = "INP_FILE"
     RPT_FILE = "RPT_FILE"

@@ -31,7 +31,7 @@ services:
       context: .
       dockerfile: plugin/.docker/Dockerfile
       args:
-        QGIS_TEST_VERSION: ${QGIS_TEST_VERSION:-3.44-noble}
+        QGIS_TEST_VERSION: ${QGIS_TEST_VERSION:-4.4-resolute}
     tty: true
     platform: linux/amd64
     volumes:
