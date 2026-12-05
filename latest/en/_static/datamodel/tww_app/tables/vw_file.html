@@ -261,6 +261,23 @@
                                     </td>
                                     <td></td>
                                 </tr>
+                                <tr>
+                                    <td><span id="tww_outdated">tww_outdated</span></td>
+                                    <td>bool</td>
+                                    <td>1</td>
+                                    <td title='nullable'>√</td>
+                                    <td title=''></td>
+                                    <td>null</td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td>
+                                        <table border='0' cellspacing='0' cellpadding='0'>
+                                        </table>
+                                    </td>
+                                    <td></td>
+                                </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -299,7 +316,7 @@
                             </div>
                         </div>
                         <div class="box-body">
-                            <textarea id="sql-script-codemirror" name="sql-script-codemirror" rows="" style="display: none;">SELECT f.obj_id,&#10;    f.identifier,&#10;    f.kind,&#10;    f.object,&#10;    f.classname,&#10;    COALESCE((dm.path || f.path_relative), f.path_relative) AS _url,&#10;    f.fk_dataowner AS dataowner,&#10;    f.fk_provider AS provider,&#10;    f.remark&#10;   FROM (tww_od.file f&#10;     LEFT JOIN tww_od.data_media dm ON (((dm.obj_id)::text &#61; (f.fk_data_media)::text)));</textarea>
+                            <textarea id="sql-script-codemirror" name="sql-script-codemirror" rows="" style="display: none;">SELECT f.obj_id,&#10;    f.identifier,&#10;    f.kind,&#10;    f.object,&#10;    f.classname,&#10;    (((COALESCE((regexp_replace(dm.path, &#39;[\\/]+$&#39;::text, &#39;&#39;::text) || &#39;/&#39;::text), &#39;&#39;::text) || regexp_replace(COALESCE(f.path_relative, &#39;&#39;::text), &#39;[\\/]+$&#39;::text, &#39;&#39;::text)) || &#39;/&#39;::text) || f.identifier) AS _url,&#10;    f.fk_dataowner AS dataowner,&#10;    f.fk_provider AS provider,&#10;    f.remark,&#10;    f.tww_outdated&#10;   FROM (tww_od.file f&#10;     LEFT JOIN tww_od.data_media dm ON (((dm.obj_id)::text &#61; (f.fk_data_media)::text)));</textarea>
                             <div style="padding-top: 5px;"><hr></div>
                             <div class="box box-solid">
                                 <div class="box-header with-border">
