@@ -50,7 +50,7 @@ Adaptions to project file
 
  The following views have been adapted and need an adaption of existing TWW 2026 project files:
 
- - Insert data_media via vw_file: The views vw_file and vw_tww_damage_channel have been adapted 
+ - Insert data_media via vw_file: The views vw_file and vw_tww_damage_channel have been adapted
 
 
 CI improvements
