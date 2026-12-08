@@ -9,12 +9,14 @@ on:
     branches:
       - main
     paths:
+      - docker-compose.yml
       - project/**
       - '.github/workflows/project-translation-package.yml'
   pull_request:
     branches:
       - main
     paths:
+      - docker-compose.yml
       - project/**
       - '.github/workflows/project-translation-package.yml'
   schedule:
