@@ -31,11 +31,11 @@ Documentation
 - Add docs for digitizing channel damages
 - Add Docs on how to translate an xtf from french to german
 - Reorder release years in documentation
-- update-2026.x release notes
+- Update 2026.x release notes
 
 Extension improvements
 ----------------------
-
+- none
 
 Adaptions to project file
 ----------------------------------------
@@ -50,9 +50,8 @@ Adaptions to project file
 
  The following views have been adapted and need an adaption of existing TWW 2026 project files:
 
- - xxx
+ - none
 
- For Reference see
 
 CI improvements
 ---------------
@@ -61,6 +60,8 @@ CI improvements
 - Add small info to 2026.1.1 to check doc publication process
 - Add bandit check
 - Don't run auto labeller on PR from distant repositories
+- Switch to QGIS 4.4 Resolute
+- Improved Trigger translation with QGIS 4
 
 
 Bug fixes and performance improvements
@@ -82,14 +83,16 @@ The following Bug fixes and performance improvements were made:
   - fix-plugin QMessageBox for Qt6
   - Do not delete previously imported data on import
   - Trigger precommit
-  - Fix SWMM hydraulic load results import by @Johnny-Kao in #1253
+  - Fix SWMM hydraulic load results import
+  - Fix direct catchment area totals in aggregated
   - Fix INTERLIS export: write labels for SIA405 / DSS / KEK
+  - Add self._check_layers_in_edit_mode to enable / disable symbology_trigger & refresh materialized views
 
   For more details see https://github.com/teksi/wastewater/releases/tag/2027.0.0
 
 
 Currently you can take a look at its pre-release here:
 
-https://github.com/teksi/wastewater/releases/tag/2027.0.0rc4
+https://github.com/teksi/wastewater/releases/tag/2027.0.0rc5
 
 Official release will be available here https://github.com/teksi/wastewater/releases/tag/2027.0.0
