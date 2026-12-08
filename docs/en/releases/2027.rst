@@ -41,14 +41,14 @@ Adaptions to project file
 ----------------------------------------
 
  The following new views have been integrated in this release:
-
-
-- Fix outdated field references and expressions in the QGIS project
+ - none
 
  Please export and use the corresponding :literal:`* \ .qml` files to integrate them into your existing TWW 2026 project files
+ 
+ Adaptions to project file:
+ - Fix outdated field references and expressions in the QGIS project
 
-
- The following views have been adapted and need an adaption of existing TWW 2026 project files:
+  The following views have been adapted and need an adaption of existing TWW 2026 project files:
 
  - `Insert data_media via vw_file: <https://github.com/teksi/wastewater/pull/1172/changes>`__ The views vw_file and vw_tww_damage_channel have been adapted 
 
