@@ -44,7 +44,7 @@ Adaptions to project file
  - none
 
  Please export and use the corresponding :literal:`* \ .qml` files to integrate them into your existing TWW 2026 project files
- 
+
  Adaptions to project file:
  - Fix outdated field references and expressions in the QGIS project
 
