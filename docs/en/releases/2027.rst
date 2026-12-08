@@ -18,11 +18,11 @@ Main features
 
 - Check the `installation guide <../installation-guide/index.html>`__ for more information on how to install TEKSI wastewater module (TWW) via TMMT.
 
-- `Added xtf error log of ilivalidator <../en/admin-guide/interlis-io/index.html#error-logs>__ also (not only the --log version), so that you can directly use the updated QGIS XTFlogChecker plugin to visualize the errors and easily correct them.
+- `Added xtf error log of ilivalidator <../en/admin-guide/interlis-io/index.html#error-logs>`__ also (not only the --log version), so that you can directly use the updated QGIS XTFlogChecker plugin to visualize the errors and easily correct them.
 - Add m:n table measuring_point to data model
 - Update model_tww_od with re_measuring_point_reference_station
 - Add log card.main structureref on import & export
-- `Snapping on DigitizeDrainageChannels <../en/user-guide/digitizing/digitizingdrainagechannel.html>__
+- `Snapping on DigitizeDrainageChannels <../en/user-guide/digitizing/digitizingdrainagechannel.html>`__
 
 
 Documentation
@@ -50,7 +50,7 @@ Adaptions to project file
 
  The following views have been adapted and need an adaption of existing TWW 2026 project files:
 
- - `Insert data_media via vw_file: <https://github.com/teksi/wastewater/pull/1172/changes>__ The views vw_file and vw_tww_damage_channel have been adapted 
+ - `Insert data_media via vw_file: <https://github.com/teksi/wastewater/pull/1172/changes>`__ The views vw_file and vw_tww_damage_channel have been adapted 
 
 
 
