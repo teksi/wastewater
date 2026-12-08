@@ -19,7 +19,7 @@ def run(cmd):
 @pytest.fixture(scope="session", autouse=True)
 def wait_for_db():
     for _ in range(30):
-        cmd = f"docker compose exec {DB_CONTAINER} pg_isready -U postgres"
+        cmd = f"docker compose exec -T {DB_CONTAINER} pg_isready -h 127.0.0.1 -U postgres"
         res = subprocess.run(cmd, shell=True)  # nosec B602
         if res.returncode == 0:
             return
