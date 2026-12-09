@@ -2,7 +2,7 @@ ARG QGIS_TEST_VERSION=stable-resolute
 FROM  qgis/qgis:${QGIS_TEST_VERSION}
 
 RUN apt-get update && \
-    apt-get -y install openjdk-8-jre curl locales postgresql-client python3-geoalchemy2 \
+    apt-get -y install openjdk-8-jre curl locales postgresql-client python3-geoalchemy2 python3-networkx \
     && rm -rf /var/lib/apt/lists/*
 
 RUN printf '[postgres]\nhost=db\ndbname=postgres\nuser=postgres\n' >> /etc/postgresql-common/pg_service.conf
