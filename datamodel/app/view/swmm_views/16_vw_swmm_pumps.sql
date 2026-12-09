@@ -13,8 +13,9 @@ SELECT
 	of.fk_overflow_to as ToNode, -- outlet is the waternode at the top of next reach
 	concat('pump_curve@',pu.obj_id)::varchar as PumpCurve,
 	'ON'::varchar as Status,
-	pu.start_level as StartupDepth,
-	pu.stop_level as ShutoffDepth,
+	-- VSA-DSS levels are elevations; SWMM expects depths above the inlet invert.
+	(pu.start_level - coalesce(wn.bottom_level,0))::numeric(7,3) as StartupDepth,
+	(pu.stop_level - coalesce(wn.bottom_level,0))::numeric(7,3) as ShutoffDepth,
 	concat_ws(';',
 		of.identifier,
 		CASE
@@ -37,7 +38,13 @@ SELECT
 		WHEN cfhi.tww_is_primary THEN 'primary'
 		ELSE 'secondary'
 	END as hierarchy,
-	wn.obj_id as obj_id
+	wn.obj_id as obj_id,
+	CASE
+		WHEN pu.start_level < coalesce(wn.bottom_level,0) OR pu.stop_level < coalesce(wn.bottom_level,0)
+		THEN concat('Pump ', pu.obj_id, ': startup or shutoff elevation is below the inlet invert; SWMM does not accept negative pump depths.')
+		WHEN pu.start_level = coalesce(wn.bottom_level,0) OR pu.stop_level = coalesce(wn.bottom_level,0)
+		THEN concat('Pump ', pu.obj_id, ': startup or shutoff elevation equals the inlet invert; SWMM treats a zero depth as a disabled threshold.')
+	END as message
 FROM tww_od.pump pu
 LEFT JOIN tww_od.overflow of ON pu.obj_id = of.obj_id
 LEFT JOIN tww_od.overflow_char oc ON of.fk_overflow_char = oc.obj_id
