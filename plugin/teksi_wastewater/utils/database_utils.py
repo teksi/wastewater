@@ -498,12 +498,12 @@ class DatabaseUtils:
             if cursor.description is None:
                 return []
 
-            column_names = [
-                DatabaseUtils._column_name(
-                    column,
-                )
-                for column in cursor.description
-            ]
+            column_names = []
+            for column in cursor.description:
+                name = getattr(column,"name",None)
+            if name is None:
+                name = column[0]
+                column_names.append(str(name))
 
             return [
                 dict(
