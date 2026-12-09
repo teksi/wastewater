@@ -159,6 +159,10 @@ class TwwGraphManager(QObject):
             )
 
         try:
+            # Reload topology layers after the external database update so QGIS
+            # invalidates cached feature IDs and snapping indexes.
+            self.nodeLayer.reload()
+            self.edge_layer.reload()
             # recreate networkx graph
             self.graph.clear()
             self.createGraph()
