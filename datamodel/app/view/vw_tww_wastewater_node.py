@@ -121,12 +121,12 @@ def vw_tww_wastewater_node(
       {update_wn}
       {update_ne}
 
-      SELECT (ws.detail_geometry3d_geometry is NULL) 
+      SELECT (ws.detail_geometry3d_geometry is NULL)
       INTO ws_detail_geom_null
       FROM tww_od.wastewater_structure ws
       WHERE ws.obj_id = NEW.fk_wastewater_structure;
 
-      IF 
+      IF
         NOT ST_Equals( OLD.situation3d_geometry, NEW.situation3d_geometry)
         AND ws_detail_geom_null is True
       THEN
