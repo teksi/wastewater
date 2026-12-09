@@ -257,9 +257,7 @@ def format_rejected_review_diagnostics(
         )
 
         if not rows:
-            lines.append(
-                "  no rejected rows could " "be loaded from the concrete " "review table"
-            )
+            lines.append("  no rejected rows could " "be loaded from the concrete " "review table")
             continue
 
         operation_counts: collections.Counter[str] = collections.Counter()
@@ -311,45 +309,45 @@ def format_rejected_review_diagnostics(
             )
 
         lines.append(
-                "  operations: "
-                + _format_counter(
-                    operation_counts,
-                    limit=signature_limit,
-                )
+            "  operations: "
+            + _format_counter(
+                operation_counts,
+                limit=signature_limit,
+            )
         )
 
         lines.append(
-                "  changed attributes: "
-                + _format_attribute_signatures(
-                    changed_attribute_counts,
-                    limit=signature_limit,
-                )
+            "  changed attributes: "
+            + _format_attribute_signatures(
+                changed_attribute_counts,
+                limit=signature_limit,
+            )
         )
 
         if permission_code_counts:
             lines.append(
-                    "  permission findings: "
-                    + _format_counter(
-                        permission_code_counts,
-                        limit=signature_limit,
-                    )
+                "  permission findings: "
+                + _format_counter(
+                    permission_code_counts,
+                    limit=signature_limit,
+                )
             )
 
         if validation_code_counts:
             lines.append(
-                    "  validation findings: "
-                    + _format_counter(
-                        validation_code_counts,
-                        limit=signature_limit,
-                    )
+                "  validation findings: "
+                + _format_counter(
+                    validation_code_counts,
+                    limit=signature_limit,
+                )
             )
 
         for row in rows[:example_limit]:
             lines.append(
-                    "  example: "
-                    + _format_rejected_example(
-                        row,
-                    )
+                "  example: "
+                + _format_rejected_example(
+                    row,
+                )
             )
 
     return "\n".join(
@@ -620,9 +618,9 @@ def _format_rejected_example(
                 continue
 
             differences.append(
-                    f"{attribute.get('attribute_name', '<unknown>')}: "
-                    f"{_short_repr(attribute.get('old_value'))} -> "
-                    f"{_short_repr(attribute.get('new_value'))}"
+                f"{attribute.get('attribute_name', '<unknown>')}: "
+                f"{_short_repr(attribute.get('old_value'))} -> "
+                f"{_short_repr(attribute.get('new_value'))}"
             )
 
     permission_codes = _finding_codes(
