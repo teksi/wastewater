@@ -73,7 +73,7 @@ Moving a wastewater node follows the same rules as moving a wastewater structure
 You work with the specific layer in the layer group Hydraulic, layer ``vw_tww_wastewater_node``.
 
 If a wastewater node's ``fk_wastewater_structure`` points to a structure with a detail geometry, the linked reaches are not moved. Moving the geometry
-works exactly as moving a cover. 
+works exactly as moving a cover.
 
 Moving a wastewater node will not update the topology. To update the topology, click on the TWW - **SQL** Button.
 
