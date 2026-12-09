@@ -9,6 +9,8 @@ on:
     branches:
       - main
     paths:
+      - docker-compose.yml
+      - '.env.example'
       - datamodel/**
       - plugin/**
       - project/**
@@ -17,6 +19,8 @@ on:
     branches:
       - main
     paths:
+      - docker-compose.yml
+      - '.env.example'
       - datamodel/**
       - plugin/**
       - project/**
@@ -73,10 +77,12 @@ jobs:
 
       - name: Wait for DB
         run: |
-          until docker compose exec -T db pg_isready -U postgres; do
-            echo "Waiting for PostgreSQL..."
-            sleep 2
-          done
+          timeout 120s bash -c '
+            until docker compose exec -T db pg_isready -h 127.0.0.1 -U postgres; do
+              echo "Waiting for PostgreSQL..."
+              sleep 2
+            done
+          '
 
       - name: Initialize database
         run: |
@@ -152,21 +158,21 @@ jobs:
         if: failure()
         run: docker compose ps --all
 
-      - name: Docker logs
-        if: failure()
-        run: |
-          docker compose logs \
-            --no-color \
-            --tail=500 \
-            db \
-            qgis
-
       - name: Stop services
         if: always()
         run: |
           docker compose down \
             --volumes \
             --remove-orphans
+
+      - name: Show logs
+        if: always()
+        run: |
+          docker compose logs \
+            --no-color \
+            --tail=500 \
+            db \
+            qgis
 
   plugin-tests-no-qgis:
     name: Run unit tests on cli
@@ -208,10 +214,12 @@ jobs:
 
       - name: Wait for DB
         run: |
-          until docker compose exec -T db pg_isready -U postgres; do
-            echo "Waiting for PostgreSQL..."
-            sleep 2
-          done
+          timeout 120s bash -c '
+            until docker compose exec -T db pg_isready -h 127.0.0.1 -U postgres; do
+              echo "Waiting for PostgreSQL..."
+              sleep 2
+            done
+          '
 
       - name: Init DB
         run: |
@@ -246,18 +254,18 @@ jobs:
         if: failure()
         run: docker compose ps --all
 
-      - name: Show logs
-        if: failure()
-        run: |
-          docker compose logs \
-            --no-color \
-            --tail=500 \
-            db \
-            qgis
-
       - name: Stop services
         if: always()
         run: |
           docker compose down \
             --volumes \
             --remove-orphans
+
+      - name: Show logs
+        if: always()
+        run: |
+          docker compose logs \
+            --no-color \
+            --tail=500 \
+            db \
+            qgis

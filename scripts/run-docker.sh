@@ -55,7 +55,7 @@ docker compose up -d
 
 docker compose run --rm pum --version
 
-until docker compose exec db pg_isready -U postgres; do
+until docker compose exec -T db pg_isready -h 127.0.0.1 -U postgres; do
   echo "Waiting for PostgreSQL to be ready..."
   sleep 3
 done
