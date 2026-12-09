@@ -24,7 +24,6 @@ from .conftest import (
     format_rejected_review_diagnostics,
 )
 
-
 pytestmark = pytest.mark.no_qgis
 
 
@@ -42,37 +41,20 @@ CONFIG_DIR = (
     / "config"
 )
 
-ORGS_XTF = (
-    DATA_DIR
-    / "test-dataset-organisations.xtf"
-)
+ORGS_XTF = DATA_DIR / "test-dataset-organisations.xtf"
 
-BASELINE_DSS_XTF = (
-    DATA_DIR
-    / "test_baseline_import_DSS_2020_1_LV95.xtf"
-)
+BASELINE_DSS_XTF = DATA_DIR / "test_baseline_import_DSS_2020_1_LV95.xtf"
 
-BASELINE_AGXX_XTF = (
-    DATA_DIR
-    / "test_baseline_Genereller_Entwaesserungsplan_AG.xtf"
-)
+BASELINE_AGXX_XTF = DATA_DIR / "test_baseline_Genereller_Entwaesserungsplan_AG.xtf"
 
-DIFF_CLI_PATH = Path(
-    "/usr/src/plugin/"
-    "teksi_wastewater/"
-    "hooks/"
-    "cli/"
-    "diff_cli.py"
-)
+DIFF_CLI_PATH = Path("/usr/src/plugin/" "teksi_wastewater/" "hooks/" "cli/" "diff_cli.py")
 
 DBW_WI = "ch080qwzPR000017"
 DBW_GEP = "ch080qwzPR000020"
 FI_BU = "ch080qwzGE000001"
 DATAOWNER_OID = "ch080qwzPR000018"
 
-BASELINE_JOB_ID = (
-    "pytest-trusted-baseline"
-)
+BASELINE_JOB_ID = "pytest-trusted-baseline"
 
 DB_ARGS = (
     "--pghost",
@@ -91,8 +73,7 @@ DB_ARGS = (
 @pytest.fixture(
     scope="module",
 )
-def connection_factory(
-) -> TwwDatabaseConnectionFactory:
+def connection_factory() -> TwwDatabaseConnectionFactory:
     """
     Return the database connection factory used by the diff-schema service.
     """
@@ -237,42 +218,25 @@ def assert_baseline_imported() -> None:
     """
     Assert that the trusted baseline populated canonical data.
     """
-    row = DatabaseUtils.fetchone(
-        """
+    row = DatabaseUtils.fetchone("""
         SELECT count(*)
         FROM tww_od.wastewater_structure;
-        """
-    )
+        """)
 
     assert row is not None, (
-        "Could not count wastewater structures "
-        "after the DSS baseline import."
+        "Could not count wastewater structures " "after the DSS baseline import."
     )
 
-    assert row[
-        0
-    ] > 0, (
-        "The DSS baseline did not create "
-        "wastewater structures."
-    )
+    assert row[0] > 0, "The DSS baseline did not create " "wastewater structures."
 
-    row = DatabaseUtils.fetchone(
-        """
+    row = DatabaseUtils.fetchone("""
         SELECT count(*)
         FROM tww_od.reach;
-        """
-    )
+        """)
 
-    assert row is not None, (
-        "Could not count reaches after the "
-        "DSS baseline import."
-    )
+    assert row is not None, "Could not count reaches after the " "DSS baseline import."
 
-    assert row[
-        0
-    ] > 0, (
-        "The DSS baseline did not create reaches."
-    )
+    assert row[0] > 0, "The DSS baseline did not create reaches."
 
 
 def job_row(
@@ -302,21 +266,19 @@ def job_row(
         WHERE
             job_id = %s;
         """,
-        (
-            job_id,
-        ),
+        (job_id,),
     )
 
-    assert len(
-        rows,
-    ) == 1, (
-        f"Expected one metadata row for "
-        f"{job_id!r}, found {len(rows)}."
+    assert (
+        len(
+            rows,
+        )
+        == 1
+    ), (
+        f"Expected one metadata row for " f"{job_id!r}, found {len(rows)}."
     )
 
-    return rows[
-        0
-    ]
+    return rows[0]
 
 
 def assert_job_status(
@@ -330,14 +292,9 @@ def assert_job_status(
         job_id,
     )
 
-    actual_status = row[
-        2
-    ]
+    actual_status = row[2]
 
-    assert (
-        actual_status
-        == expected_status
-    ), (
+    assert actual_status == expected_status, (
         f"Expected job {job_id!r} to "
         f"have status {expected_status!r}, "
         f"got {actual_status!r}."
@@ -357,41 +314,15 @@ def assert_source_metadata(
         job_id,
     )
 
-    metadata = row[
-        4
-    ]
+    metadata = row[4]
 
-    assert (
-        metadata[
-            "base_import_schema"
-        ]
-        == "tww_app_xtf2pg"
-    )
+    assert metadata["base_import_schema"] == "tww_app_xtf2pg"
 
-    assert (
-        metadata[
-            "incremental_import_schema"
-        ]
-        == "tww_app_xtf2pg_incr"
-    )
+    assert metadata["incremental_import_schema"] == "tww_app_xtf2pg_incr"
 
-    assert (
-        Path(
-            metadata[
-                "base_source_xtf"
-            ]
-        ).name
-        == base_xtf.name
-    )
+    assert Path(metadata["base_source_xtf"]).name == base_xtf.name
 
-    assert (
-        Path(
-            metadata[
-                "incremental_source_xtf"
-            ]
-        ).name
-        == incremental_xtf.name
-    )
+    assert Path(metadata["incremental_source_xtf"]).name == incremental_xtf.name
 
 
 def review_counts(
@@ -404,14 +335,10 @@ def review_counts(
     """
     job_db_id = job_row(
         job_id,
-    )[
-        0
-    ]
+    )[0]
 
     return evaluate_diff_counts(
-        diff_schema_service=(
-            diff_schema_service
-        ),
+        diff_schema_service=(diff_schema_service),
         job_db_id=job_db_id,
     )
 
@@ -430,51 +357,28 @@ def assert_pending_permitted_job(
         job_id,
     )
 
-    job_status = row[
-        2
-    ]
+    job_status = row[2]
 
-    validation_success = row[
-        3
-    ]
+    validation_success = row[3]
 
-    assert (
-        job_status
-        == "pending"
-    ), (
-        f"Expected job {job_id!r} to be "
-        f"pending, got {job_status!r}."
+    assert job_status == "pending", (
+        f"Expected job {job_id!r} to be " f"pending, got {job_status!r}."
     )
 
-    assert (
-        validation_success
-        is True
-    ), (
-        f"Expected validation to succeed "
-        f"for job {job_id!r}, got "
-        f"{validation_success!r}."
+    assert validation_success is True, (
+        f"Expected validation to succeed " f"for job {job_id!r}, got " f"{validation_success!r}."
     )
 
     counts = review_counts(
-        diff_schema_service=(
-            diff_schema_service
-        ),
+        diff_schema_service=(diff_schema_service),
         job_id=job_id,
     )
 
-    assert (
-        counts.total_count
-        > 0
-    ), (
-        f"Job {job_id!r} did not produce "
-        "review rows."
-    )
+    assert counts.total_count > 0, f"Job {job_id!r} did not produce " "review rows."
 
     if counts.rejected_count:
-        diagnostics = (
-            format_rejected_review_diagnostics(
-                counts,
-            )
+        diagnostics = format_rejected_review_diagnostics(
+            counts,
         )
 
         pytest.fail(
@@ -503,26 +407,13 @@ def create_and_apply_phase(
     Provider-right permutations belong in focused rights-evaluator tests
     rather than repeated end-to-end CLI imports.
     """
-    base_xtf = (
-        DATA_DIR
-        / (
-            f"test_{phase_identifier}_"
-            "DSS_2020_1_LV95.xtf"
-        )
+    base_xtf = DATA_DIR / (f"test_{phase_identifier}_" "DSS_2020_1_LV95.xtf")
+
+    incremental_xtf = DATA_DIR / (
+        f"test_{phase_identifier}_" "Genereller_Entwaesserungsplan_AG.xtf"
     )
 
-    incremental_xtf = (
-        DATA_DIR
-        / (
-            f"test_{phase_identifier}_"
-            "Genereller_Entwaesserungsplan_AG.xtf"
-        )
-    )
-
-    job_id = (
-        f"pytest-{phase_identifier}-job-"
-        f"{allowed_provider}"
-    )
+    job_id = f"pytest-{phase_identifier}-job-" f"{allowed_provider}"
 
     create_review_job(
         job_id=job_id,
@@ -605,24 +496,16 @@ def agxx_diff_applied(
         "applied",
     )
 
-    row = DatabaseUtils.fetchone(
-        """
+    row = DatabaseUtils.fetchone("""
         SELECT count(*)
         FROM tww_od.agxx_building_group;
-        """
-    )
+        """)
 
     assert row is not None, (
-        "Could not count AGXX building groups "
-        "after applying the AGXX baseline."
+        "Could not count AGXX building groups " "after applying the AGXX baseline."
     )
 
-    assert row[
-        0
-    ] > 0, (
-        "The AGXX baseline did not populate "
-        "agxx_building_group."
-    )
+    assert row[0] > 0, "The AGXX baseline did not populate " "agxx_building_group."
 
 
 def test_diff_import_workflow(
@@ -635,25 +518,19 @@ def test_diff_import_workflow(
     del agxx_diff_applied
 
     create_and_apply_phase(
-        diff_schema_service=(
-            diff_schema_service
-        ),
+        diff_schema_service=(diff_schema_service),
         allowed_provider=DBW_WI,
         phase_identifier="phase1_dbw_wi",
     )
 
     create_and_apply_phase(
-        diff_schema_service=(
-            diff_schema_service
-        ),
+        diff_schema_service=(diff_schema_service),
         allowed_provider=DBW_GEP,
         phase_identifier="phase2_dbw_gep",
     )
 
     create_and_apply_phase(
-        diff_schema_service=(
-            diff_schema_service
-        ),
+        diff_schema_service=(diff_schema_service),
         allowed_provider=FI_BU,
         phase_identifier="phase3_fi_bu",
     )

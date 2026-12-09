@@ -27,7 +27,6 @@ from teksi_wastewater.utils.database_utils import (
     DatabaseUtils,
 )
 
-
 DB_HOST = os.getenv(
     "PGHOST",
     "db",
@@ -62,18 +61,12 @@ DOCKERISED_TEST_DIR = (
         __file__,
     )
     .resolve()
-    .parents[
-        1
-    ]
+    .parents[1]
 )
 
 # Existing QGIS-oriented test data. The hooks tests already run inside the
 # container, so these are local filesystem paths, not Docker-host paths.
-DATA_DIR = (
-    DOCKERISED_TEST_DIR
-    / "qgis"
-    / "data"
-)
+DATA_DIR = DOCKERISED_TEST_DIR / "qgis" / "data"
 
 # Fixtures specific to tests/dockerised/hooks.
 HOOK_DATA_DIR = (
@@ -85,18 +78,12 @@ HOOK_DATA_DIR = (
     / "data"
 )
 
-ORGANISATIONS_XTF = (
-    HOOK_DATA_DIR
-    / "test-dataset-organisations.xtf"
-)
+ORGANISATIONS_XTF = HOOK_DATA_DIR / "test-dataset-organisations.xtf"
 
 # Run the packaged hooks CLI with the same Python interpreter that runs
 # pytest. In CI, this is expected to be
 # /tmp/teksi-hooks-venv/bin/python.
-IMPORTER_CLI_MODULE = (
-    "teksi_wastewater.hooks.cli."
-    "importer_exporter"
-)
+IMPORTER_CLI_MODULE = "teksi_wastewater.hooks.cli." "importer_exporter"
 
 DB_ARGS = (
     "--pghost",
@@ -189,12 +176,8 @@ class DiffCounts:
             ) in sorted(
                 self.rejected_counts_by_class.items(),
                 key=lambda item: (
-                    -item[
-                        1
-                    ],
-                    item[
-                        0
-                    ],
+                    -item[1],
+                    item[0],
                 ),
             )
             if rejected_count
@@ -216,11 +199,8 @@ def evaluate_diff_counts(
     (
         row_counts_by_class,
         rejected_counts_by_class,
-    ) = (
-        diff_schema_service
-        .review_counts_by_class(
-            job_db_id=job_db_id,
-        )
+    ) = diff_schema_service.review_counts_by_class(
+        job_db_id=job_db_id,
     )
 
     return DiffCounts(
@@ -238,12 +218,8 @@ def format_rejected_review_diagnostics(
     counts: DiffCounts,
     *,
     schema: str = "tww_diff",
-    example_limit: int = (
-        _REVIEW_DIAGNOSTIC_EXAMPLE_LIMIT
-    ),
-    signature_limit: int = (
-        _REVIEW_DIAGNOSTIC_SIGNATURE_LIMIT
-    ),
+    example_limit: int = (_REVIEW_DIAGNOSTIC_EXAMPLE_LIMIT),
+    signature_limit: int = (_REVIEW_DIAGNOSTIC_SIGNATURE_LIMIT),
 ) -> str:
     """
     Return concise diagnostics for rejected review features.
@@ -258,38 +234,21 @@ def format_rejected_review_diagnostics(
     - representative identities and old/new differences.
     """
     if not counts.rejected_classes:
-        return (
-            "No rejected review features."
-        )
+        return "No rejected review features."
 
     lines = [
-        (
-            "Rejected review-feature "
-            "diagnostics:"
-        ),
+        ("Rejected review-feature " "diagnostics:"),
     ]
 
     for class_id in counts.rejected_classes:
-        rejected_count = (
-            counts.rejected_counts_by_class[
-                class_id
-            ]
+        rejected_count = counts.rejected_counts_by_class[class_id]
+
+        total_count = counts.row_counts_by_class.get(
+            class_id,
+            0,
         )
 
-        total_count = (
-            counts.row_counts_by_class.get(
-                class_id,
-                0,
-            )
-        )
-
-        lines.append(
-            (
-                f"- {class_id}: "
-                f"{rejected_count}/{total_count} "
-                "rejected"
-            )
-        )
+        lines.append(f"- {class_id}: " f"{rejected_count}/{total_count} " "rejected")
 
         rows = _rejected_review_rows(
             schema=schema,
@@ -299,38 +258,22 @@ def format_rejected_review_diagnostics(
 
         if not rows:
             lines.append(
-                (
-                    "  no rejected rows could "
-                    "be loaded from the concrete "
-                    "review table"
-                )
+                "  no rejected rows could " "be loaded from the concrete " "review table"
             )
             continue
 
-        operation_counts: collections.Counter[
-            str
+        operation_counts: collections.Counter[str] = collections.Counter()
+
+        changed_attribute_counts: collections.Counter[
+            tuple[
+                str,
+                ...,
+            ]
         ] = collections.Counter()
 
-        changed_attribute_counts: (
-            collections.Counter[
-                tuple[
-                    str,
-                    ...,
-                ]
-            ]
-        ) = collections.Counter()
+        permission_code_counts: collections.Counter[str] = collections.Counter()
 
-        permission_code_counts: (
-            collections.Counter[
-                str
-            ]
-        ) = collections.Counter()
-
-        validation_code_counts: (
-            collections.Counter[
-                str
-            ]
-        ) = collections.Counter()
+        validation_code_counts: collections.Counter[str] = collections.Counter()
 
         for row in rows:
             operation_counts.update(
@@ -368,57 +311,45 @@ def format_rejected_review_diagnostics(
             )
 
         lines.append(
-            (
                 "  operations: "
                 + _format_counter(
                     operation_counts,
                     limit=signature_limit,
                 )
-            )
         )
 
         lines.append(
-            (
                 "  changed attributes: "
                 + _format_attribute_signatures(
                     changed_attribute_counts,
                     limit=signature_limit,
                 )
-            )
         )
 
         if permission_code_counts:
             lines.append(
-                (
                     "  permission findings: "
                     + _format_counter(
                         permission_code_counts,
                         limit=signature_limit,
                     )
-                )
             )
 
         if validation_code_counts:
             lines.append(
-                (
                     "  validation findings: "
                     + _format_counter(
                         validation_code_counts,
                         limit=signature_limit,
                     )
-                )
             )
 
-        for row in rows[
-            :example_limit
-        ]:
+        for row in rows[:example_limit]:
             lines.append(
-                (
                     "  example: "
                     + _format_rejected_example(
                         row,
                     )
-                )
             )
 
     return "\n".join(
@@ -470,9 +401,7 @@ def _rejected_review_rows(
 
     return DatabaseUtils.fetchall_dict(
         query,
-        (
-            job_db_id,
-        ),
+        (job_db_id,),
     )
 
 
@@ -517,19 +446,16 @@ def _changed_attribute_signature(
         default=(),
     )
 
-    if (
-        not isinstance(
-            normalized,
-            Sequence,
-        )
-        or isinstance(
-            normalized,
-            (
-                str,
-                bytes,
-                bytearray,
-            ),
-        )
+    if not isinstance(
+        normalized,
+        Sequence,
+    ) or isinstance(
+        normalized,
+        (
+            str,
+            bytes,
+            bytearray,
+        ),
     ):
         return ()
 
@@ -564,19 +490,16 @@ def _finding_codes(
         default=(),
     )
 
-    if (
-        not isinstance(
-            normalized,
-            Sequence,
-        )
-        or isinstance(
-            normalized,
-            (
-                str,
-                bytes,
-                bytearray,
-            ),
-        )
+    if not isinstance(
+        normalized,
+        Sequence,
+    ) or isinstance(
+        normalized,
+        (
+            str,
+            bytes,
+            bytearray,
+        ),
     ):
         return ()
 
@@ -607,9 +530,7 @@ def _format_counter(
         return "none"
 
     return ", ".join(
-        (
-            f"{key}={count}"
-        )
+        (f"{key}={count}")
         for (
             key,
             count,
@@ -678,27 +599,20 @@ def _format_rejected_example(
         default=(),
     )
 
-    differences: list[
-        str
-    ] = []
+    differences: list[str] = []
 
-    if (
-        isinstance(
-            changed_attributes,
-            Sequence,
-        )
-        and not isinstance(
-            changed_attributes,
-            (
-                str,
-                bytes,
-                bytearray,
-            ),
-        )
+    if isinstance(
+        changed_attributes,
+        Sequence,
+    ) and not isinstance(
+        changed_attributes,
+        (
+            str,
+            bytes,
+            bytearray,
+        ),
     ):
-        for attribute in changed_attributes[
-            :5
-        ]:
+        for attribute in changed_attributes[:5]:
             if not isinstance(
                 attribute,
                 Mapping,
@@ -706,11 +620,9 @@ def _format_rejected_example(
                 continue
 
             differences.append(
-                (
                     f"{attribute.get('attribute_name', '<unknown>')}: "
                     f"{_short_repr(attribute.get('old_value'))} -> "
                     f"{_short_repr(attribute.get('new_value'))}"
-                )
             )
 
     permission_codes = _finding_codes(
@@ -765,9 +677,7 @@ def _json_value(
 def _short_repr(
     value: Any,
     *,
-    limit: int = (
-        _REVIEW_DIAGNOSTIC_REPR_LIMIT
-    ),
+    limit: int = (_REVIEW_DIAGNOSTIC_REPR_LIMIT),
 ) -> str:
     """
     Return a bounded representation suitable for GitHub Actions logs.
@@ -776,17 +686,15 @@ def _short_repr(
         value,
     )
 
-    if len(
-        representation,
-    ) <= limit:
+    if (
+        len(
+            representation,
+        )
+        <= limit
+    ):
         return representation
 
-    return (
-        representation[
-            : limit - 3
-        ]
-        + "..."
-    )
+    return representation[: limit - 3] + "..."
 
 
 @pytest.fixture(
@@ -801,58 +709,44 @@ def ensure_interlis_log_dir() -> None:
 
 
 def run(
-    command: Sequence[
-        str,
-    ],
+    command: Sequence[str,],
     *,
     expected_returncode: int = 0,
-    env: dict[
-        str,
-        str,
-    ]
-    | None = None,
-) -> subprocess.CompletedProcess[
-    str
-]:
+    env: (
+        dict[
+            str,
+            str,
+        ]
+        | None
+    ) = None,
+) -> subprocess.CompletedProcess[str]:
     result = subprocess.run(
         list(
             command,
         ),
         cwd=PLUGIN_ROOT,
-        env=(
-            env
-            or os.environ.copy()
-        ),
+        env=(env or os.environ.copy()),
         capture_output=True,
         text=True,
         check=False,
     )
 
-    print(
-        "COMMAND"
-    )
+    print("COMMAND")
     print(
         shlex.join(
             command,
         )
     )
-    print(
-        "STDOUT"
-    )
+    print("STDOUT")
     print(
         result.stdout,
     )
-    print(
-        "STDERR"
-    )
+    print("STDERR")
     print(
         result.stderr,
     )
 
-    assert (
-        result.returncode
-        == expected_returncode
-    ), (
+    assert result.returncode == expected_returncode, (
         f"Command returned {result.returncode}; "
         f"expected {expected_returncode}.\n"
         f"Command: {shlex.join(command)}\n"
@@ -864,38 +758,28 @@ def run(
 
 
 def run_interlis_cli(
-    arguments: Sequence[
-        str,
-    ],
+    arguments: Sequence[str,],
     *,
     expected_returncode: int = 0,
-) -> subprocess.CompletedProcess[
-    str
-]:
+) -> subprocess.CompletedProcess[str]:
     """
     Run the hooks CLI as an installed Python module.
 
     Module execution preserves the package context required by absolute
     ``teksi_wastewater`` imports.
     """
-    environment = (
-        os.environ.copy()
-    )
+    environment = os.environ.copy()
 
     plugin_path = str(
         PLUGIN_ROOT,
     )
 
-    existing_pythonpath = (
-        environment.get(
-            "PYTHONPATH",
-            "",
-        )
+    existing_pythonpath = environment.get(
+        "PYTHONPATH",
+        "",
     )
 
-    environment[
-        "PYTHONPATH"
-    ] = os.pathsep.join(
+    environment["PYTHONPATH"] = os.pathsep.join(
         path
         for path in (
             plugin_path,
@@ -911,9 +795,7 @@ def run_interlis_cli(
             IMPORTER_CLI_MODULE,
             *arguments,
         ),
-        expected_returncode=(
-            expected_returncode
-        ),
+        expected_returncode=(expected_returncode),
         env=environment,
     )
 
@@ -968,11 +850,7 @@ def wait_for_db() -> None:
             )
 
     raise RuntimeError(
-        (
-            "Database did not become ready after "
-            "60 seconds. "
-            f"Command: {shlex.join(command)}"
-        )
+        "Database did not become ready after " "60 seconds. " f"Command: {shlex.join(command)}"
     )
 
 
@@ -988,24 +866,12 @@ def configure_database(
     """
     del wait_for_db
 
-    DatabaseUtils.databaseConfig.PGSERVICE = (
-        None
-    )
-    DatabaseUtils.databaseConfig.PGHOST = (
-        DB_HOST
-    )
-    DatabaseUtils.databaseConfig.PGPORT = (
-        DB_PORT
-    )
-    DatabaseUtils.databaseConfig.PGDATABASE = (
-        DB_NAME
-    )
-    DatabaseUtils.databaseConfig.PGUSER = (
-        DB_USER
-    )
-    DatabaseUtils.databaseConfig.PGPASS = (
-        DB_PASSWORD
-    )
+    DatabaseUtils.databaseConfig.PGSERVICE = None
+    DatabaseUtils.databaseConfig.PGHOST = DB_HOST
+    DatabaseUtils.databaseConfig.PGPORT = DB_PORT
+    DatabaseUtils.databaseConfig.PGDATABASE = DB_NAME
+    DatabaseUtils.databaseConfig.PGUSER = DB_USER
+    DatabaseUtils.databaseConfig.PGPASS = DB_PASSWORD
 
 
 @pytest.fixture(
@@ -1040,8 +906,7 @@ def clean_db_once(
             str,
         )
         and incremental_schema.strip()
-        and incremental_schema
-        not in schemas
+        and incremental_schema not in schemas
     ):
         schemas.append(
             incremental_schema,
@@ -1070,16 +935,9 @@ def imported_organisations(
     """
     del clean_db_once
 
-    assert (
-        ORGANISATIONS_XTF.is_file()
-    ), (
-        "Missing organisation fixture: "
-        f"{ORGANISATIONS_XTF}"
-    )
+    assert ORGANISATIONS_XTF.is_file(), "Missing organisation fixture: " f"{ORGANISATIONS_XTF}"
 
-    missing_before = (
-        _missing_required_organisation_oids()
-    )
+    missing_before = _missing_required_organisation_oids()
 
     if missing_before:
         run_interlis_cli(
@@ -1094,9 +952,7 @@ def imported_organisations(
             )
         )
 
-    missing_after = (
-        _missing_required_organisation_oids()
-    )
+    missing_after = _missing_required_organisation_oids()
 
     assert not missing_after, (
         "Organisation bootstrap did not create "
@@ -1106,9 +962,7 @@ def imported_organisations(
     )
 
 
-def _missing_required_organisation_oids() -> set[
-    str
-]:
+def _missing_required_organisation_oids() -> set[str]:
     """
     Return required canonical organisation OIDs absent from ``tww_od``.
     """
@@ -1121,10 +975,7 @@ def _missing_required_organisation_oids() -> set[
     if not required_oids:
         return set()
 
-    placeholders = ", ".join(
-        "%s"
-        for _ in required_oids
-    )
+    placeholders = ", ".join("%s" for _ in required_oids)
 
     rows = DatabaseUtils.fetchall(
         f"""
@@ -1137,14 +988,7 @@ def _missing_required_organisation_oids() -> set[
         required_oids,
     )
 
-    existing_oids = {
-        str(
-            row[
-                0
-            ]
-        )
-        for row in rows
-    }
+    existing_oids = {str(row[0]) for row in rows}
 
     return (
         set(
@@ -1160,29 +1004,20 @@ def _drop_and_recreate_schema(
     """
     Recreate one known quarantine schema using quoted SQL identifiers.
     """
-    assert schema_name, (
-        "Schema name must not be empty."
+    assert schema_name, "Schema name must not be empty."
+
+    drop_schema = DatabaseUtils.compose_sql(
+        ("DROP SCHEMA IF EXISTS " "{} CASCADE;"),
+        DatabaseUtils.wrap_identifier(
+            schema_name,
+        ),
     )
 
-    drop_schema = (
-        DatabaseUtils.compose_sql(
-            (
-                "DROP SCHEMA IF EXISTS "
-                "{} CASCADE;"
-            ),
-            DatabaseUtils.wrap_identifier(
-                schema_name,
-            ),
-        )
-    )
-
-    create_schema = (
-        DatabaseUtils.compose_sql(
-            "CREATE SCHEMA {};",
-            DatabaseUtils.wrap_identifier(
-                schema_name,
-            ),
-        )
+    create_schema = DatabaseUtils.compose_sql(
+        "CREATE SCHEMA {};",
+        DatabaseUtils.wrap_identifier(
+            schema_name,
+        ),
     )
 
     DatabaseUtils.execute(
@@ -1205,17 +1040,9 @@ def quarantine_runner() -> TwwQuarantineRunner:
     scope="module",
 )
 def interlis_context() -> TwwInterlisContext:
-    organisations_file = (
-        DATA_DIR
-        / "minimal-dataset-organisation-arbon-only.xtf"
-    )
+    organisations_file = DATA_DIR / "minimal-dataset-organisation-arbon-only.xtf"
 
-    assert (
-        organisations_file.is_file()
-    ), (
-        "Missing organisation fixture: "
-        f"{organisations_file}"
-    )
+    assert organisations_file.is_file(), "Missing organisation fixture: " f"{organisations_file}"
 
     return TwwInterlisContext(
         schema=config.IMPORT_SCHEMA,
