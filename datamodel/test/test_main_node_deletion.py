@@ -21,13 +21,11 @@ class TestMainNodeDeletion(unittest.TestCase):
                     "tww_od.wastewater_node",
                 ):
                     with self.subTest(table=table), conn.cursor() as cur:
-                        cur.execute(
-                            """INSERT INTO tww_app.vw_tww_wastewater_structure
+                        cur.execute("""INSERT INTO tww_app.vw_tww_wastewater_structure
                             (identifier, ws_type, situation3d_geometry, wn_bottom_level, co_level)
                             VALUES ('Main node test', 'manhole',
                             ST_SetSRID(ST_MakePoint(2600000,1200000),2056),400,405)
-                            RETURNING obj_id, wn_obj_id"""
-                        )
+                            RETURNING obj_id, wn_obj_id""")
                         structure, main = cur.fetchone()
                         cur.execute(
                             """INSERT INTO tww_app.vw_tww_wastewater_node

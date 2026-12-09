@@ -14,13 +14,11 @@ def test_delete_main_node_through_postgres_provider():
     structure = None
     try:
         with conn.cursor() as cur:
-            cur.execute(
-                """INSERT INTO tww_app.vw_tww_wastewater_structure
+            cur.execute("""INSERT INTO tww_app.vw_tww_wastewater_structure
                 (identifier, ws_type, situation3d_geometry, wn_bottom_level, co_level)
                 VALUES ('QGIS main test', 'manhole',
                 ST_SetSRID(ST_MakePoint(2600000,1200000),2056),400,405)
-                RETURNING obj_id, wn_obj_id"""
-            )
+                RETURNING obj_id, wn_obj_id""")
             structure, main = cur.fetchone()
             cur.execute(
                 """INSERT INTO tww_app.vw_tww_wastewater_node
@@ -35,10 +33,12 @@ def test_delete_main_node_through_postgres_provider():
 
         uri = QgsDataSourceUri()
         uri.setConnection("db", "5432", "tww", "postgres", password)
-        uri.setDataSource("tww_app", "vw_tww_wastewater_node", "situation3d_geometry", "", "obj_id")
+        uri.setDataSource(
+            "tww_app", "vw_tww_wastewater_node", "situation3d_geometry", "", "obj_id"
+        )
         nodes = QgsVectorLayer(uri.uri(False), "nodes", "postgres")
         assert nodes.isValid()
-        request = QgsFeatureRequest().setFilterExpression(f'"obj_id" = \'{main}\'')
+        request = QgsFeatureRequest().setFilterExpression(f"\"obj_id\" = '{main}'")
         feature = next(nodes.getFeatures(request))
         assert nodes.startEditing()
         assert nodes.deleteFeature(feature.id())
@@ -55,7 +55,7 @@ def test_delete_main_node_through_postgres_provider():
         )
         structures = QgsVectorLayer(uri.uri(False), "structures", "postgres")
         assert structures.isValid()
-        request = QgsFeatureRequest().setFilterExpression(f'"obj_id" = \'{structure}\'')
+        request = QgsFeatureRequest().setFilterExpression(f"\"obj_id\" = '{structure}'")
         feature = next(structures.getFeatures(request))
         assert feature["wn_obj_id"] == remaining
         assert feature["wn_bottom_level"] == 401
