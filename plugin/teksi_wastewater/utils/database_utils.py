@@ -500,7 +500,7 @@ class DatabaseUtils:
 
             column_names = []
             for column in cursor.description:
-                name = getattr(column,"name",None)
+                name = getattr(column, "name", None)
             if name is None:
                 name = column[0]
                 column_names.append(str(name))
