@@ -661,7 +661,7 @@ class InterlisImporterExporter:
                 raise InterlisImporterExporterError(
                     "Could not export to the interlis schema",
                     f"{interlisExporterToIntermediateSchemaError}",
-                    None,
+                    log_handler.baseFilename,
                 )
 
     def _export_xtf_files(self, file_name_base, export_models):
