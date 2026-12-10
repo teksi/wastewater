@@ -29,6 +29,7 @@ This module implements several map tools for TWW
 
 import logging
 
+import networkx as nx
 from qgis.core import (
     Qgis,
     QgsFeature,
@@ -59,6 +60,7 @@ from qgis.PyQt.QtWidgets import (
     QMenu,
 )
 
+from ..utils.qt_utils import OverrideCursor
 from ..utils.twwlayermanager import TwwLayerManager
 from .twwnetwork import TwwGraphManager
 from .twwprofile import (
@@ -500,25 +502,35 @@ class TwwTreeMapTool(TwwMapTool):
         Does the work. Tracks the graph up- or downstream.
         :param node_id: The node from which the tracking should be started
         """
-        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        upstream = self.direction == "upstream"
+        with OverrideCursor(Qt.CursorShape.WaitCursor):
+            upstream = self.direction == "upstream"
 
-        self.rubberBand.reset()
+            try:
+                nodes, edges = self.network_analyzer.getTree(node_id, upstream)
+            except nx.NodeNotFound:
+                self.msgBar.pushMessage(
+                    "TWW",
+                    self.tr(
+                        "Selected node is not in the network graph. Refresh topology and try again."
+                    ),
+                    Qgis.Warning,
+                )
+                return
 
-        nodes, edges = self.network_analyzer.getTree(node_id, upstream)
-        polylines = self.network_analyzer.getEdgeGeometry([edge[2]["feature"] for edge in edges])
+            polylines = self.network_analyzer.getEdgeGeometry(
+                [edge[2]["feature"] for edge in edges]
+            )
 
-        # Fix for QGIS < 2.0
-        filtered_polylines = [pl for pl in polylines if pl]
+            # Fix for QGIS < 2.0
+            filtered_polylines = [pl for pl in polylines if pl]
 
-        self.rubberBand.addGeometry(
-            QgsGeometry.fromMultiPolylineXY(filtered_polylines),
-            self.network_analyzer.getNodeLayer(),
-        )
+            self.rubberBand.reset()
+            self.rubberBand.addGeometry(
+                QgsGeometry.fromMultiPolylineXY(filtered_polylines),
+                self.network_analyzer.getNodeLayer(),
+            )
 
-        self.treeChanged.emit(nodes, edges)
-
-        QApplication.restoreOverrideCursor()
+            self.treeChanged.emit(nodes, edges)
 
     def canvasMoveEvent(self, event):
         """
