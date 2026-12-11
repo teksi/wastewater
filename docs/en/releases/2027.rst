@@ -13,26 +13,88 @@ Here you can find information about the future 2027.x releases of TEKSI wastewat
 
 Main features
 ----------------
+
 - First Version of TEKSI wastewater module for QGIS 4.4 LTR and initialized and upgrade via the PostgreSQL Update Manager (PUM) and the TEKSI Module Management Tool (TMMT).
 
 - Check the `installation guide <../installation-guide/index.html>`__ for more information on how to install TEKSI wastewater module (TWW) via TMMT.
 
-- Added xtf error log of ilivalidator also (not only the --log version), so that you can directly use the updated QGIS XTFlogChecker plugin to visualize the errors and easily correct them.
+- `Added xtf error log of ilivalidator <../en/admin-guide/interlis-io/index.html#error-logs>`__ also (not only the --log version), so that you can directly use the updated QGIS XTFlogChecker plugin to visualize the errors and easily correct them.
+- Add m:n table measuring_point to data model
+- Update model_tww_od with re_measuring_point_reference_station
+- Add log card.main structureref on import & export
+- `Snapping on DigitizeDrainageChannels <../en/user-guide/digitizing/digitizingdrainagechannel.html>`__
+
 
 Documentation
 --------------
 
-Bug fixes and performance improvements
------------------------------------------
+- Add docs for digitizing channel damages
+- Add Docs on how to translate an xtf from french to german
+- Reorder release years in documentation
+- Update 2026.x release notes
 
 Extension improvements
 ----------------------
+- none
 
 Adaptions to project file
 ----------------------------------------
 
+ The following new views have been integrated in this release:
+ - none
+
+ Please export and use the corresponding :literal:`* \ .qml` files to integrate them into your existing TWW 2026 project files
+
+ Adaptions to project file:
+ - Fix outdated field references and expressions in the QGIS project
+
+  The following views have been adapted and need an adaption of existing TWW 2026 project files:
+
+ - `Insert data_media via vw_file: <https://github.com/teksi/wastewater/pull/1172/changes>`__ The views vw_file and vw_tww_damage_channel have been adapted
+
+
+
+
+CI improvements
+---------------
+
+- Add GitHub pull request auto labelling
+- Add small info to 2026.1.1 to check doc publication process
+- Add bandit check
+- Don't run auto labeller on PR from distant repositories
+- Switch to QGIS 4.4 Resolute
+- Improved Trigger translation with QGIS 4
+
+
+Bug fixes and performance improvements
+---------------------------------------
+.. class:: details close
+
+The following Bug fixes and performance improvements were made:
+
+  - Refactor logging levels to use IssueLevel enum
+  - Fix Standardoid handling in gep view
+  - Fix resize to contents
+  - Filter validity issues so only error will yield error dialog
+  - Links for Release 2026 docu and missing docu of 2026 features
+  - Reset t_ili2db_seq after truncate/recreate
+  - fix custom modification yaml parsing
+  - fix-TEKSI-Wastewater-Toolbar-naming
+  - add tooltips to plugin toolbar
+  - Structured text corrections
+  - fix-plugin QMessageBox for Qt6
+  - Do not delete previously imported data on import
+  - Trigger precommit
+  - Fix SWMM hydraulic load results import
+  - Fix direct catchment area totals in aggregated
+  - Fix INTERLIS export: write labels for SIA405 / DSS / KEK
+  - Add self._check_layers_in_edit_mode to enable / disable symbology_trigger & refresh materialized views
+
+  For more details see https://github.com/teksi/wastewater/releases/tag/2027.0.0
+
+
 Currently you can take a look at its pre-release here:
 
-https://github.com/teksi/wastewater/releases/tag/2027.0.0rc1
+https://github.com/teksi/wastewater/releases/tag/2027.0.0rc5
 
 Official release will be available here https://github.com/teksi/wastewater/releases/tag/2027.0.0
