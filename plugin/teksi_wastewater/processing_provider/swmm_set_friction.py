@@ -37,7 +37,9 @@ __revision__ = "$Format:%H$"
 
 
 class SwmmSetFrictionAlgorithm(TwwAlgorithm):
-    """"""
+    """
+    SWMM Set default coefficient of friction and overwrite existing default values
+    """
 
     DATABASE = "DATABASE"
     OVERWRITE_VALUES = "OVERWRITE_VALUES"

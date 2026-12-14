@@ -39,7 +39,9 @@ __revision__ = "$Format:%H$"
 
 
 class SnapReachAlgorithm(TwwAlgorithm):
-    """"""
+    """
+    Snap reach geometry properties
+    """
 
     DISTANCE = "DISTANCE"
     REACH_LAYER = "REACH_LAYER"

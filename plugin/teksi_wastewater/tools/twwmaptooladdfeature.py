@@ -489,10 +489,10 @@ class TwwMapToolRectangularGeometryBase(QgsMapToolAdvancedDigitizing):
             self.iface.mainWindow(),
             self.tr("Replace geometry"),
             self.tr("A detailed geometry already exists.\n\n" "Do you want to replace it?"),
-            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
 
-        return reply == QMessageBox.Yes
+        return reply == QMessageBox.StandardButton.Yes
 
     def createRectangle(self, lp1, lp2, width):
         length = math.sqrt(math.pow(lp1.x() - lp2.x(), 2) + math.pow(lp1.y() - lp2.y(), 2))

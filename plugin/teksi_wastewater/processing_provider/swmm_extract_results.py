@@ -43,7 +43,9 @@ __revision__ = "$Format:%H$"
 
 
 class SwmmExtractResultsAlgorithm(TwwAlgorithm):
-    """"""
+    """
+    SWMM Extract Results - Import SWMM results in QGIS temporary tables
+    """
 
     RPT_FILE = "RPT_FILE"
     NODE_SUMMARY = "NODE_SUMMARY"

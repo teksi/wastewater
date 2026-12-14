@@ -64,7 +64,9 @@ class Reach:
 
 
 class SumUpUpstreamAlgorithm(TwwAlgorithm):
-    """"""
+    """
+    Sum up tww values upstream
+    """
 
     REACH_LAYER = "REACH_LAYER"
     WASTEWATER_NODE_LAYER = "WASTEWATER_NODE_LAYER"

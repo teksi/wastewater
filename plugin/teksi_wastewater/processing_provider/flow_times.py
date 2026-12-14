@@ -49,7 +49,9 @@ __revision__ = "$Format:%H$"
 
 
 class FlowTimesAlgorithm(TwwAlgorithm):
-    """"""
+    """
+    Calculate Flow Times Downstream
+    """
 
     DISTANCE = "DISTANCE"
     REACH_LAYER = "REACH_LAYER"
