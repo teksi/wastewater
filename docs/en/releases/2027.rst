@@ -72,11 +72,9 @@ Bug fixes and performance improvements
 ---------------------------------------
 
 
-.. dropdown:: Bug fixes and performance improvements
+.. dropdown:: Check the details
 
-    Dropdown content
-
-	The following Bug fixes and performance improvements were made:
+    The following Bug fixes and performance improvements were made:
 
 	  - Refactor logging levels to use IssueLevel enum
 	  - Fix Standardoid handling in gep view
