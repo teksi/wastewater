@@ -375,6 +375,8 @@ The detailpoints can be visualized with a sql-expression, that is already saved 
 - Load Layer creates a new point layer with the detailpoints. Zoom to the new layer
 
 
+.. note:: Make sure your new point layer is not in a layer group that is not visible! Else move the layer out of the layer group or turn on visibility.
+
 
 
 Split a reach (channel) into different reaches

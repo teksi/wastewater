@@ -6,10 +6,6 @@ Here you can find information about the 2026.x releases of TEKSI wastewater. For
 2026.1.1 Bugfix Release
 ===========================
 
-Bug fixes and performance improvements
------------------------------------------
- - Fix plugin not loading on customized projects
-
 Adaptions to project file
 ----------------------------------------
  - Reactivate labels on the .qgs project
@@ -19,7 +15,12 @@ CI improvements
  - Upgrade CI to ubuntu 26.04
  - Add testbook template
 
+Bug fixes and performance improvements
+-----------------------------------------
+ - Fix plugin not loading on customized projects
+
 For more details see https://github.com/teksi/wastewater/releases/tag/2026.1.1
+
 
 2026.1.0 Minor Release
 ======================
@@ -40,21 +41,6 @@ Documentation
  - Update AG-XX docs
  - Add italian for docs
 
-Bug fixes and performance improvements
------------------------------------------
- - Add standardoid as domain
- - Remove qgis dependency from cmd
- - Check that layers are not in edit mode for admin actions
- - Fix display_fr translation
- - Fix a bug where overflows couldn't be removed
- - Fix Error with depth calculation when updating a node or cover
- - add from and to levels to tww_app.mvw_tww_channel
- - labels-export-prevent-crash-if-no-labels
- - Check tww_app.vw_tww_wastewater_node existence
- - add integrity checks to manual validity checks
- - Add option to suppress selection dialog on xtf import
-
-
 Extension improvements
 ----------------------
  - Fix Bug in gepknoten and gephaltung agxx export view
@@ -65,7 +51,25 @@ Adaptions to project file
  - fix Generell in project
 
 
-For more details see https://github.com/teksi/wastewater/releases/tag/2026.1.0
+Bug fixes and performance improvements
+---------------------------------------
+.. class:: details close
+
+The following Bug fixes and performance improvements were made:
+  - Add standardoid as domain in postgres
+  - Remove qgis dependency from cmd
+  - Check that layers are not in edit mode for admin actions
+  - Fix display_fr translation
+  - Fix a bug where overflows couldn't be removed
+  - Fix Error with depth calculation when updating a node or cover
+  - add from and to levels to tww_app.mvw_tww_channel
+  - labels-export-prevent-crash-if-no-labels
+  - Check tww_app.vw_tww_wastewater_node existence
+  - add integrity checks to manual validity checks
+  - Add option to suppress selection dialog on xtf import
+
+  For more details see https://github.com/teksi/wastewater/releases/tag/2026.1.0
+
 
 
 2026.0.1 Major Release
@@ -89,24 +93,21 @@ Main features
 
  * `The 'Refresh network topology' is only visible in Admin mode <../user-guide/network-following/index.html>`_ as the query can take quite long for big networks.
  * `Improve identifier synchronization for wastewater structures <../user-guide/editing/editing.html#synchronize-identifiers-of-manholes>`_
- * `Use wastewater node identifiers in reach wizard identifier creation <../user-guide/digitizing/digitizingchannels.html#digitizing>`_
- * network plan: possibility to label the reaches with I1, I2, ..., A1, A2 (reach point labels)
+ * `Use wastewater node identifiers in reach wizard identifier creation <../user-guide/digitizing/digitizingchannels.html#reach-geometrysync>`_
+ * `Network plan: possibility to label the reaches with I1, I2, ..., A1, A2 (reach point labels) <../user-guide/How-To/index.html#working-with-labels>`_
 
  .. figure:: ../user-guide/editing/images/network_plan_reachpoint_labels.jpg
 
 
- * configuration in the project-file for `profile-geometries <../user-guide/layerexplanations/layerexplanation.html#layergroup-wastewater-structures>`_ , including a project-saved execute sql to `visualize profile-geometries <../user-guide/editing/editing.html#changing-and-visualizing-a-profile_geometry>`_
- * control length of identifiers while editing with enforced constraints in the attribute form
+ * Configuration in the project-file for `profile-geometries <../user-guide/layerexplanations/layerexplanation.html#layergroup-wastewater-structures>`_ , including a project-saved execute sql to `visualize profile-geometries <../user-guide/editing/editing.html#changing-and-visualizing-a-profile_geometry>`_
+ * Control length of identifiers while editing with enforced constraints in the attribute form
  * `The OID Prefix can be set in TMMT from 2026.0.1 on <../admin-guide/db-production-readiness/index.html>`_
- * create _CH copies of translation files ( '\*.qm' )
+ * Create _CH copies of translation files ( '\*.qm' )
  * Import VSA organisation from internet if not present
 
 Documentation
 --------------
  - `New chapter What happens if I change dataowner or provider fields <../user-guide/layerexplanations/twwproject.html#when-tww-automatically-updates-the-fields-dataowner-and-provider>`_
-
- user-guide/layerexplanations/twwproject.html#when-tww-automatically-updates-the-fields-dataowner-and-provider
-
  - `New chapter Common editing mistakes <../user-guide/How-To/index.html#common-mistakes>`_
  - `Add chapter Obj_ID <../admin-guide/db-production-readiness/index.html>`_
  - `Document labeling and symbology flags <../admin-guide/db-label-customisation/index.html#customisation-of-labeling-and-symbology-behaviour>`_
@@ -119,27 +120,6 @@ Documentation
  - Add docs for `digitizing channel damages <../user-guide/digitizing/digitizingdamages.html>`_
  - Update copyright year
 
-Bug fixes and performance improvements
------------------------------------------
- - Snapping fails on freshly created wastewater nodes
- - Handle pg2ili as an app schema and fix roles granting
- - Drop schema if exists
- - Support of different SRID - SRID as a parameter
- - Add indexes for main views
- - Fix creation of ili schema on import/export
- - Drop uuid-ossp (as already integrated in Postgres 17)
- - First steps towards QGIS 4 and QT6
- - Make error details more accessible https://github.com/teksi/wastewater/pull/971
- - Fix integrity checker on INTERLIS Export
- - Separate symbology and labels
- - Improvements on network refresh
- - Fix reach view limitations
-
- - Fix SWMM input creation
- - Refresh materialized views concurrently
- - Fix reach point label generation
- - Provide / fix translations for the plugin
- - Update wastewater node cache after updating wastewater_structure
 
 Extension improvements
 ----------------------
@@ -206,3 +186,29 @@ Make sure you edit the layer_id in the qgs file to match with what is expected e
  - all fields with value relation: "order by" set to value
 
 For Reference see https://github.com/teksi/wastewater/issues/995#issuecomment-4803889291
+
+Bug fixes and performance improvements
+---------------------------------------
+.. class:: details close
+
+The following Bug fixes and performance improvements were made:
+  - Snapping fails on freshly created wastewater nodes
+  - Handle pg2ili as an app schema and fix roles granting
+  - Drop schema if exists
+  - Support of different SRID - SRID as a parameter
+  - Add indexes for main views
+  - Fix creation of ili schema on import/export
+  - Drop uuid-ossp (as already integrated in Postgres 17)
+  - First steps towards QGIS 4 and QT6
+  - Make error details more accessible https://github.com/teksi/wastewater/pull/971
+  - Fix integrity checker on INTERLIS Export
+  - Separate symbology and labels
+  - Improvements on network refresh
+  - Fix reach view limitations
+  - Fix SWMM input creation
+  - Refresh materialized views concurrently
+  - Fix reach point label generation
+  - Provide / fix translations for the plugin
+  - Update wastewater node cache after updating wastewater_structure
+
+  For more details see https://github.com/teksi/wastewater/releases/tag/2026.0.1

@@ -22,8 +22,6 @@ Main features
 Documentation
 --------------
 
-Bug fixes and performance improvements
------------------------------------------
 
 Extension improvements
 ----------------------
@@ -31,8 +29,11 @@ Extension improvements
 Adaptions to project file
 ----------------------------------------
 
+Bug fixes and performance improvements
+-----------------------------------------
+
 Currently you can take a look at its pre-release here:
 
-https://github.com/teksi/wastewater/releases/tag/2027.0.0rc1
+https://github.com/teksi/wastewater/releases/tag/2027.0.0rc4
 
 Official release will be available here https://github.com/teksi/wastewater/releases/tag/2027.0.0
