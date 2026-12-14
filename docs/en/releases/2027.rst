@@ -90,11 +90,8 @@ The following Bug fixes and performance improvements were made:
   - Fix INTERLIS export: write labels for SIA405 / DSS / KEK
   - Add self._check_layers_in_edit_mode to enable / disable symbology_trigger & refresh materialized views
 
-  For more details see https://github.com/teksi/wastewater/releases/tag/2027.0.0
+
+For more details see
+https://github.com/teksi/wastewater/releases/tag/2027.0.0
 
 
-Currently you can take a look at its pre-release here:
-
-https://github.com/teksi/wastewater/releases/tag/2027.0.0rc5
-
-Official release will be available here https://github.com/teksi/wastewater/releases/tag/2027.0.0
