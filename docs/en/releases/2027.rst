@@ -93,5 +93,3 @@ The following Bug fixes and performance improvements were made:
 
 For more details see
 https://github.com/teksi/wastewater/releases/tag/2027.0.0
-
-
