@@ -367,9 +367,6 @@ class TeksiWastewaterPlugin:
         self.processing_provider = TwwProcessingProvider()
         QgsApplication.processingRegistry().addProvider(self.processing_provider)
 
-        # Handle the case where a project is already open when the plugin loads
-        self._check_tww_layers()
-
         self.selectionExtenderWidget = None
         self.selectionExtenderAction = QAction(
             QIcon(os.path.join(plugin_root_path(), "icons/selection-extender.svg")),
@@ -383,6 +380,9 @@ class TeksiWastewaterPlugin:
         self.toolbar.addAction(self.selectionExtenderAction)
         self.toolbarButtons.append(self.selectionExtenderAction)
         self.selectionExtenderController = TwwSelectionExtender(self.iface)
+
+        # Handle the case where a project is already open when the plugin loads
+        self._check_tww_layers()
 
     def _on_layers_added(self, layers):
         if self._tww_available:
