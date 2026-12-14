@@ -74,25 +74,23 @@ Bug fixes and performance improvements
 
 .. dropdown:: Check the details
 
-    The following Bug fixes and performance improvements were made:
-
-	  - Refactor logging levels to use IssueLevel enum
-	  - Fix Standardoid handling in gep view
-	  - Fix resize to contents
-	  - Filter validity issues so only error will yield error dialog
-	  - Links for Release 2026 docu and missing docu of 2026 features
-	  - Reset t_ili2db_seq after truncate/recreate
-	  - fix custom modification yaml parsing
-	  - fix-TEKSI-Wastewater-Toolbar-naming
-	  - add tooltips to plugin toolbar
-	  - Structured text corrections
-	  - fix-plugin QMessageBox for Qt6
-	  - Do not delete previously imported data on import
-	  - Trigger precommit
-	  - Fix SWMM hydraulic load results import
-	  - Fix direct catchment area totals in aggregated
-	  - Fix INTERLIS export: write labels for SIA405 / DSS / KEK
-	  - Add self._check_layers_in_edit_mode to enable / disable symbology_trigger & refresh materialized views
+    - Refactor logging levels to use IssueLevel enum
+    - Fix Standardoid handling in gep view
+    - Fix resize to contents
+    - Filter validity issues so only error will yield error dialog
+    - Links for Release 2026 docu and missing docu of 2026 features
+    - Reset t_ili2db_seq after truncate/recreate
+    - fix custom modification yaml parsing
+    - fix-TEKSI-Wastewater-Toolbar-naming
+    - add tooltips to plugin toolbar
+    - Structured text corrections
+    - fix-plugin QMessageBox for Qt6
+    - Do not delete previously imported data on import
+    - Trigger precommit
+    - Fix SWMM hydraulic load results import
+    - Fix direct catchment area totals in aggregated
+    - Fix INTERLIS export: write labels for SIA405 / DSS / KEK
+    - Add self._check_layers_in_edit_mode to enable / disable symbology_trigger & refresh materialized views
 
 
 For more details see
