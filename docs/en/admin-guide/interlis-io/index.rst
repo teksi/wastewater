@@ -219,7 +219,7 @@ Opening the object on vw_tww_wastewater_structure or vw_tww_reach allows easy co
 .. figure:: images/view_and_correct_with_qgisxtflogchecker_plugin.png
 
 
-Comparison of error log formats (left *.log / right *.xtf ilivalidator error log model)
+Comparison of error log formats (left log / right xtf ilivalidator error log model)
 
 .. figure:: images/comparison_errorlogs_format_log_xtflog.png
 
@@ -429,7 +429,7 @@ Motivation
 
 So far, TEKSI Wastewater only is able to import INTERLIS data in german. For any non-german speaking user, this means that any incoming INTERLIS delivery has to be translated into german before starting the import.
 
-The following description relies heavily on `sjib's blog post in 2022 <https://www.sjib.ch/wie-uebersetze-ich-eine-interlis-transferdatei-in-eine-andere-sprache/>`_, where the process was described in german:
+The following description relies heavily on `sjib's blog post in 2022  <https://www.sjib.ch/wie-uebersetze-ich-eine-interlis-transferdatei-in-eine-andere-sprache/>`_, where the process was described in German:
 
 Step by step
 ------------
@@ -457,7 +457,7 @@ Download and install a `current ili2pg version <https://www.interlis.ch/download
 The following sections describe the required steps.
 
 1. Create the empty schema
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 This example uses ``SDEE_2020_1_LV95`` and its corresponding French model, ``DSS_2020_1_LV95``.
 
