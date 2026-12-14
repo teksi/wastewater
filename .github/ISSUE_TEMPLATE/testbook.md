@@ -49,6 +49,8 @@ To start : copy the issue and name it with the correct release candidate and you
 | -------  | ------- | ---------------------------  |
 | Multiedit  | Edit the owner of a few reaches | |
 | -------  | ------- | ---------------------------  |
+| Selection | Open a TWW project with the plugin disabled, then enable the plugin: Extend selection is active and opens its panel (#1275) | |
+| Selection | Select a reach, extend to connected nodes, structures and catchments; close and reopen the project and verify the tool is available again | |
 | Export | Export of testdataset to SIA 405 Abwasser 2020.1 | |
 | Export | Export of testdataset to VSA-DSS 2020.1 | |
 | Export | Export of testdataset to VSA-KEK 2020.1 | |
