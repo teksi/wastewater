@@ -2524,6 +2524,7 @@ class InterlisExporterToIntermediateSchema:
                 **self.vsa_base_common(row, "stammkarte"),
                 # --- log_card ---
                 hauptbauwerkref=self.get_tid(row.fk_main_structure__REL),
+                naechstes_sbwref=self.get_tid(row.fk_next_special_building__REL),
                 steuerung_fernwirkung=self.get_vl(row.control_remote_control__REL),
                 informationsquelle=self.get_vl(row.information_source__REL),
                 sachbearbeiter=row.person_in_charge,
