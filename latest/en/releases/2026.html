@@ -9,6 +9,7 @@
   <title>2026.1.1 Bugfix Release &mdash; TWW latest documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
@@ -16,6 +17,7 @@
       <script src="../_static/documentation_options.js?v=c6e86fd7"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -50,26 +52,26 @@
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Releases</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="2027.html">2027.0.0 Tech preview</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">2026.1.1 Bugfix Release</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#bug-fixes-and-performance-improvements">Bug fixes and performance improvements</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#adaptions-to-project-file">Adaptions to project file</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ci-improvements">CI improvements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#bug-fixes-and-performance-improvements">Bug fixes and performance improvements</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#minor-release">2026.1.0 Minor Release</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#main-features">Main features</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#documentation">Documentation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id2">Bug fixes and performance improvements</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#extension-improvements">Extension improvements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id3">Adaptions to project file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id2">Adaptions to project file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id3">Bug fixes and performance improvements</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#major-release">2026.0.1 Major Release</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#id4">Main features</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#id5">Documentation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id6">Bug fixes and performance improvements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id7">Extension improvements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id8">CI improvements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id9">Adaptions to project file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id6">Extension improvements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id7">CI improvements</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id8">Adaptions to project file</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id9">Bug fixes and performance improvements</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="2025.html">2025.0.2</a></li>
@@ -111,14 +113,6 @@
 <p id="id1">Here you can find information about the 2026.x releases of TEKSI wastewater. For future release check the <a class="reference external" href="https://github.com/teksi/Home/wiki/TEKSI-modules-releases-and-roadmap">TEKSI Roadmap</a></p>
 <section id="bugfix-release">
 <h1>2026.1.1 Bugfix Release<a class="headerlink" href="#bugfix-release" title="Link to this heading"></a></h1>
-<section id="bug-fixes-and-performance-improvements">
-<h2>Bug fixes and performance improvements<a class="headerlink" href="#bug-fixes-and-performance-improvements" title="Link to this heading"></a></h2>
-<blockquote>
-<div><ul class="simple">
-<li><p>Fix plugin not loading on customized projects</p></li>
-</ul>
-</div></blockquote>
-</section>
 <section id="adaptions-to-project-file">
 <h2>Adaptions to project file<a class="headerlink" href="#adaptions-to-project-file" title="Link to this heading"></a></h2>
 <blockquote>
@@ -133,6 +127,14 @@
 <div><ul class="simple">
 <li><p>Upgrade CI to ubuntu 26.04</p></li>
 <li><p>Add testbook template</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="bug-fixes-and-performance-improvements">
+<h2>Bug fixes and performance improvements<a class="headerlink" href="#bug-fixes-and-performance-improvements" title="Link to this heading"></a></h2>
+<blockquote>
+<div><ul class="simple">
+<li><p>Fix plugin not loading on customized projects</p></li>
 </ul>
 </div></blockquote>
 <p>For more details see <a class="reference external" href="https://github.com/teksi/wastewater/releases/tag/2026.1.1">https://github.com/teksi/wastewater/releases/tag/2026.1.1</a></p>
@@ -163,11 +165,33 @@
 </ul>
 </div></blockquote>
 </section>
-<section id="id2">
-<h2>Bug fixes and performance improvements<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<section id="extension-improvements">
+<h2>Extension improvements<a class="headerlink" href="#extension-improvements" title="Link to this heading"></a></h2>
 <blockquote>
 <div><ul class="simple">
-<li><p>Add standardoid as domain</p></li>
+<li><p>Fix Bug in gepknoten and gephaltung agxx export view</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="id2">
+<h2>Adaptions to project file<a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<blockquote>
+<div><ul class="simple">
+<li><p>fix Elecromechanical in project</p></li>
+<li><p>fix Generell in project</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="id3">
+<h2>Bug fixes and performance improvements<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">details</span> <span class="pre">close</span></span></dt>
+<dd></dd></dl>
+
+<dl>
+<dt>The following Bug fixes and performance improvements were made:</dt><dd><ul class="simple">
+<li><p>Add standardoid as domain in postgres</p></li>
 <li><p>Remove qgis dependency from cmd</p></li>
 <li><p>Check that layers are not in edit mode for admin actions</p></li>
 <li><p>Fix display_fr translation</p></li>
@@ -179,25 +203,9 @@
 <li><p>add integrity checks to manual validity checks</p></li>
 <li><p>Add option to suppress selection dialog on xtf import</p></li>
 </ul>
-</div></blockquote>
-</section>
-<section id="extension-improvements">
-<h2>Extension improvements<a class="headerlink" href="#extension-improvements" title="Link to this heading"></a></h2>
-<blockquote>
-<div><ul class="simple">
-<li><p>Fix Bug in gepknoten and gephaltung agxx export view</p></li>
-</ul>
-</div></blockquote>
-</section>
-<section id="id3">
-<h2>Adaptions to project file<a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
-<blockquote>
-<div><ul class="simple">
-<li><p>fix Elecromechanical in project</p></li>
-<li><p>fix Generell in project</p></li>
-</ul>
-</div></blockquote>
 <p>For more details see <a class="reference external" href="https://github.com/teksi/wastewater/releases/tag/2026.1.0">https://github.com/teksi/wastewater/releases/tag/2026.1.0</a></p>
+</dd>
+</dl>
 </section>
 </section>
 <section id="major-release">
@@ -222,17 +230,17 @@
 <ul class="simple">
 <li><p><a class="reference external" href="../user-guide/network-following/index.html">The ‘Refresh network topology’ is only visible in Admin mode</a> as the query can take quite long for big networks.</p></li>
 <li><p><a class="reference external" href="../user-guide/editing/editing.html#synchronize-identifiers-of-manholes">Improve identifier synchronization for wastewater structures</a></p></li>
-<li><p><a class="reference external" href="../user-guide/digitizing/digitizingchannels.html#digitizing">Use wastewater node identifiers in reach wizard identifier creation</a></p></li>
-<li><p>network plan: possibility to label the reaches with I1, I2, …, A1, A2 (reach point labels)</p></li>
+<li><p><a class="reference external" href="../user-guide/digitizing/digitizingchannels.html#reach-geometrysync">Use wastewater node identifiers in reach wizard identifier creation</a></p></li>
+<li><p><a class="reference external" href="../user-guide/How-To/index.html#working-with-labels">Network plan: possibility to label the reaches with I1, I2, …, A1, A2 (reach point labels)</a></p></li>
 </ul>
 <figure class="align-default">
 <img alt="../_images/network_plan_reachpoint_labels.jpg" src="../_images/network_plan_reachpoint_labels.jpg" />
 </figure>
 <ul class="simple">
-<li><p>configuration in the project-file for <a class="reference external" href="../user-guide/layerexplanations/layerexplanation.html#layergroup-wastewater-structures">profile-geometries</a> , including a project-saved execute sql to <a class="reference external" href="../user-guide/editing/editing.html#changing-and-visualizing-a-profile_geometry">visualize profile-geometries</a></p></li>
-<li><p>control length of identifiers while editing with enforced constraints in the attribute form</p></li>
+<li><p>Configuration in the project-file for <a class="reference external" href="../user-guide/layerexplanations/layerexplanation.html#layergroup-wastewater-structures">profile-geometries</a> , including a project-saved execute sql to <a class="reference external" href="../user-guide/editing/editing.html#changing-and-visualizing-a-profile_geometry">visualize profile-geometries</a></p></li>
+<li><p>Control length of identifiers while editing with enforced constraints in the attribute form</p></li>
 <li><p><a class="reference external" href="../admin-guide/db-production-readiness/index.html">The OID Prefix can be set in TMMT from 2026.0.1 on</a></p></li>
-<li><p>create _CH copies of translation files ( ‘*.qm’ )</p></li>
+<li><p>Create _CH copies of translation files ( ‘*.qm’ )</p></li>
 <li><p>Import VSA organisation from internet if not present</p></li>
 </ul>
 </div></blockquote>
@@ -242,9 +250,6 @@
 <blockquote>
 <div><ul class="simple">
 <li><p><a class="reference external" href="../user-guide/layerexplanations/twwproject.html#when-tww-automatically-updates-the-fields-dataowner-and-provider">New chapter What happens if I change dataowner or provider fields</a></p></li>
-</ul>
-<p>user-guide/layerexplanations/twwproject.html#when-tww-automatically-updates-the-fields-dataowner-and-provider</p>
-<ul class="simple">
 <li><p><a class="reference external" href="../user-guide/How-To/index.html#common-mistakes">New chapter Common editing mistakes</a></p></li>
 <li><p><a class="reference external" href="../admin-guide/db-production-readiness/index.html">Add chapter Obj_ID</a></p></li>
 <li><p><a class="reference external" href="../admin-guide/db-label-customisation/index.html#customisation-of-labeling-and-symbology-behaviour">Document labeling and symbology flags</a></p></li>
@@ -260,32 +265,7 @@
 </div></blockquote>
 </section>
 <section id="id6">
-<h2>Bug fixes and performance improvements<a class="headerlink" href="#id6" title="Link to this heading"></a></h2>
-<blockquote>
-<div><ul class="simple">
-<li><p>Snapping fails on freshly created wastewater nodes</p></li>
-<li><p>Handle pg2ili as an app schema and fix roles granting</p></li>
-<li><p>Drop schema if exists</p></li>
-<li><p>Support of different SRID - SRID as a parameter</p></li>
-<li><p>Add indexes for main views</p></li>
-<li><p>Fix creation of ili schema on import/export</p></li>
-<li><p>Drop uuid-ossp (as already integrated in Postgres 17)</p></li>
-<li><p>First steps towards QGIS 4 and QT6</p></li>
-<li><p>Make error details more accessible <a class="reference external" href="https://github.com/teksi/wastewater/pull/971">https://github.com/teksi/wastewater/pull/971</a></p></li>
-<li><p>Fix integrity checker on INTERLIS Export</p></li>
-<li><p>Separate symbology and labels</p></li>
-<li><p>Improvements on network refresh</p></li>
-<li><p>Fix reach view limitations</p></li>
-<li><p>Fix SWMM input creation</p></li>
-<li><p>Refresh materialized views concurrently</p></li>
-<li><p>Fix reach point label generation</p></li>
-<li><p>Provide / fix translations for the plugin</p></li>
-<li><p>Update wastewater node cache after updating wastewater_structure</p></li>
-</ul>
-</div></blockquote>
-</section>
-<section id="id7">
-<h2>Extension improvements<a class="headerlink" href="#id7" title="Link to this heading"></a></h2>
+<h2>Extension improvements<a class="headerlink" href="#id6" title="Link to this heading"></a></h2>
 <blockquote>
 <div><ul class="simple">
 <li><p>Exclude drainage catchment areas from AG-xx export</p></li>
@@ -295,8 +275,8 @@
 </ul>
 </div></blockquote>
 </section>
-<section id="id8">
-<h2>CI improvements<a class="headerlink" href="#id8" title="Link to this heading"></a></h2>
+<section id="id7">
+<h2>CI improvements<a class="headerlink" href="#id7" title="Link to this heading"></a></h2>
 <blockquote>
 <div><ul class="simple">
 <li><p>Separate pum from db images in compose</p></li>
@@ -310,8 +290,8 @@
 </ul>
 </div></blockquote>
 </section>
-<section id="id9">
-<h2>Adaptions to project file<a class="headerlink" href="#id9" title="Link to this heading"></a></h2>
+<section id="id8">
+<h2>Adaptions to project file<a class="headerlink" href="#id8" title="Link to this heading"></a></h2>
 <p>The following new views have been integrated in this release:</p>
 <blockquote>
 <div><ul class="simple">
@@ -358,6 +338,38 @@
 </figcaption>
 </figure>
 <p>For Reference see <a class="reference external" href="https://github.com/teksi/wastewater/issues/995#issuecomment-4803889291">https://github.com/teksi/wastewater/issues/995#issuecomment-4803889291</a></p>
+</section>
+<section id="id9">
+<h2>Bug fixes and performance improvements<a class="headerlink" href="#id9" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">details</span> <span class="pre">close</span></span></dt>
+<dd></dd></dl>
+
+<dl>
+<dt>The following Bug fixes and performance improvements were made:</dt><dd><ul class="simple">
+<li><p>Snapping fails on freshly created wastewater nodes</p></li>
+<li><p>Handle pg2ili as an app schema and fix roles granting</p></li>
+<li><p>Drop schema if exists</p></li>
+<li><p>Support of different SRID - SRID as a parameter</p></li>
+<li><p>Add indexes for main views</p></li>
+<li><p>Fix creation of ili schema on import/export</p></li>
+<li><p>Drop uuid-ossp (as already integrated in Postgres 17)</p></li>
+<li><p>First steps towards QGIS 4 and QT6</p></li>
+<li><p>Make error details more accessible <a class="reference external" href="https://github.com/teksi/wastewater/pull/971">https://github.com/teksi/wastewater/pull/971</a></p></li>
+<li><p>Fix integrity checker on INTERLIS Export</p></li>
+<li><p>Separate symbology and labels</p></li>
+<li><p>Improvements on network refresh</p></li>
+<li><p>Fix reach view limitations</p></li>
+<li><p>Fix SWMM input creation</p></li>
+<li><p>Refresh materialized views concurrently</p></li>
+<li><p>Fix reach point label generation</p></li>
+<li><p>Provide / fix translations for the plugin</p></li>
+<li><p>Update wastewater node cache after updating wastewater_structure</p></li>
+</ul>
+<p>For more details see <a class="reference external" href="https://github.com/teksi/wastewater/releases/tag/2026.0.1">https://github.com/teksi/wastewater/releases/tag/2026.0.1</a></p>
+</dd>
+</dl>
 </section>
 </section>
 

@@ -9,6 +9,7 @@
   <title>Datenbank für den Produktivbetrieb vorbereiten &mdash; TWW latest Dokumentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
@@ -17,6 +18,7 @@
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=9bf55d28"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Stichwortverzeichnis" href="../../genindex.html" />
     <link rel="search" title="Suche" href="../../search.html" />
@@ -117,13 +119,26 @@
 </section>
 <section id="obj-id-in-the-teksi-wastewater-module-tww">
 <h2>Obj_ID in TEKSI Abwasser Modul (TWW)<a class="headerlink" href="#obj-id-in-the-teksi-wastewater-module-tww" title="Link to this heading"></a></h2>
-<p>TWW erstellt Obj_IDs (die zur OID in der INTERLIS-Exportdatei werden) nach dem folgenden Muster: * Positionen 1-8: Präfix für alle neuen Datensätze in der Datenbank, definiert in tww_sys.oid_prefixes * Positionen 9, 10: Abkürzung der Klasse, definiert in tww_sys.dictionary_od_table.shortcut_en * Positionen 11-16: Sequenznummer, definiert für jede Klasse in tww_od-Sequenzen</p>
+<p>TWW creates obj_id’s (which will become the OID in the INTERLIS export file) according to the following pattern:</p>
+<ul class="simple">
+<li><p>Positions 1-8: Prefix for all new records in the database, defined in tww_sys.oid_prefixes</p></li>
+<li><p>Positions 9, 10: Shortcut of the class, defined in tww_sys.dictionary_od_table.shortcut_en</p></li>
+<li><p>Positions 11-16: Sequence number, defined for each class in tww_od sequences</p></li>
+</ul>
 <figure class="align-default">
 <img alt="../../_images/tww_od_sequences.png" src="../../_images/tww_od_sequences.png" />
 </figure>
 <p>Diese Sequenzen speichern die jeweils nächste verfügbare fortlaufende Nummer für jede Klasse.</p>
-<p>Was geschieht, wenn neue Daten importiert werden? * Wenn die neuen Daten dasselbe OID-Präfix verwenden wie das in der Datenbank hinterlegte OID-Präfix, müssen die Sequenzen aktualisiert werden. TWW führt dies nach dem Datenimport automatisch durch. Der Benutzer muss hierfür nichts weiter unternehmen. * Wenn die neuen Daten ein anderes OID-Präfix verwenden als das in der Datenbank hinterlegte OID-Präfix, müssen die Sequenzen nicht aktualisiert werden.</p>
-<p>Was geschieht, wenn das OID-Präfix in <cite>tww_sys.oid_prefixes</cite> geändert wird, während bereits Daten in der Datenbank vorhanden sind? * Falls die vorhandenen Daten bereits das neue OID-Präfix verwenden, müssen die Sequenzen aktualisiert werden. TWW führt dies nach dem Speichern des neuen OID-Präfixes automatisch durch. * Falls die vorhandenen Daten das neue OID-Präfix noch nicht verwenden, müssen die Sequenzen zurückgesetzt werden, damit der Zähler beim neuen Präfix wieder bei 0 beginnt. TWW führt dieses Zurücksetzen automatisch mithilfe eines Triggers durch, der bei einem UPDATE ausgelöst wird – also immer dann, wenn Sie den Status „aktiv“ eines oid_prefix-Datensatzes ändern oder das Präfix des aktiven oid_prefix-Datensatzes anpassen.</p>
+<p>What happens when new data is imported?</p>
+<ul class="simple">
+<li><p>If the new data uses the same OID prefix as the OID prefix in the database, then the sequences must be updated. TWW does this automatically after the data import. The user does not need to do anything.</p></li>
+<li><p>If the new data uses a different OID prefix than the selected OID prefix in the database, then the sequences do not need to be updated.</p></li>
+</ul>
+<p>What happens if the OID prefix in <cite>tww_sys.oid_prefixes</cite> is changed and data already exists in the database?</p>
+<ul class="simple">
+<li><p>If the existing data already uses the new OID prefix, the sequences must be updated. TWW does this automatically after saving the new OID prefix.</p></li>
+<li><p>If the existing data does not use the new OID prefix, the sequences must be reset so that the counter starts at 0 again with the new prefix. TWW does this reset automatically with a trigger that runs on UPDATE, so either when you alter the existing ‚active‘ or change the prefix of the active row.</p></li>
+</ul>
 </section>
 <section id="setting-default-values">
 <h2>Vorgabewerte einstellen<a class="headerlink" href="#setting-default-values" title="Link to this heading"></a></h2>

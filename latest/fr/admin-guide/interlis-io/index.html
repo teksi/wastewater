@@ -9,6 +9,7 @@
   <title>Échange de données INTERLIS &mdash; Documentation TWW latest</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
@@ -17,6 +18,7 @@
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/translations.js?v=e6b791cb"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Recherche" href="../../search.html" />
@@ -293,8 +295,8 @@ If the export is not successfull you will get either error messages during the e
 <section id="error-logs">
 <h3>Error logs<a class="headerlink" href="#error-logs" title="Lien vers cette rubrique"></a></h3>
 <p>You can check the protocol window and the text logs for further details.</p>
-<table class="docutils align-default" id="id8">
-<caption><span class="caption-text">There are four different log files:</span><a class="headerlink" href="#id8" title="Lien vers ce tableau"></a></caption>
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">There are four different log files:</span><a class="headerlink" href="#id4" title="Lien vers ce tableau"></a></caption>
 <colgroup>
 <col style="width: 25.0%" />
 <col style="width: 50.0%" />
@@ -326,9 +328,15 @@ If the export is not successfull you will get either error messages during the e
 </tbody>
 </table>
 <div class="versionadded">
-<p><span class="versionmodified added">Ajouté dans la version 2027.0: </span>* - INTERLIS validation IliVErrors xtflog
-  - Validation of the created xtf file(s) with ilivalidator
-  - <code class="docutils literal notranslate"><span class="pre">*.ilivalidator-MODELNAME.log.xtf</span></code></p>
+<p><span class="versionmodified added">Ajouté dans la version 2027.0: </span></p>
+<ul class="simple">
+<li><ul>
+<li><p>INTERLIS validation IliVErrors xtflog</p></li>
+<li><p>Validation of the created xtf file(s) with ilivalidator</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">*.ilivalidator-MODELNAME.log.xtf</span></code></p></li>
+</ul>
+</li>
+</ul>
 </div>
 </section>
 <section id="visualize-iliverrors-xtflog-with-qgis-xtflog-checker-plugin">
@@ -344,7 +352,7 @@ If the export is not successfull you will get either error messages during the e
 <figure class="align-default">
 <img alt="../../_images/view_and_correct_with_qgisxtflogchecker_plugin.png" src="../../_images/view_and_correct_with_qgisxtflogchecker_plugin.png" />
 </figure>
-<p>Comparison of error log formats (left <a href="#id3"><span class="problematic" id="id4">*</span></a>.log / right <a href="#id5"><span class="problematic" id="id6">*</span></a>.xtf ilivalidator error log model)</p>
+<p>Comparison of error log formats (left log / right xtf ilivalidator error log model)</p>
 <figure class="align-default">
 <img alt="../../_images/comparison_errorlogs_format_log_xtflog.png" src="../../_images/comparison_errorlogs_format_log_xtflog.png" />
 </figure>
@@ -363,7 +371,7 @@ If the export is not successfull you will get either error messages during the e
 </section>
 </section>
 <section id="interlis-import">
-<span id="id7"></span><h2>INTERLIS Import<a class="headerlink" href="#interlis-import" title="Lien vers cette rubrique"></a></h2>
+<span id="id3"></span><h2>INTERLIS Import<a class="headerlink" href="#interlis-import" title="Lien vers cette rubrique"></a></h2>
 <figure class="align-default">
 <img alt="../../_images/tww_interlis_import_button.png" src="../../_images/tww_interlis_import_button.png" />
 </figure>
@@ -527,7 +535,7 @@ You can see, if there is already a dataset with the same obj_id in the state att
 <section id="translating-an-interlis-transfer-file-into-another-language">
 <h1>Translating an INTERLIS transfer file into another language<a class="headerlink" href="#translating-an-interlis-transfer-file-into-another-language" title="Lien vers cette rubrique"></a></h1>
 <p>So far, TEKSI Wastewater only is able to import INTERLIS data in german. For any non-german speaking user, this means that any incoming INTERLIS delivery has to be translated into german before starting the import.</p>
-<p>The following description relies heavily on <a class="reference external" href="https://www.sjib.ch/wie-uebersetze-ich-eine-interlis-transferdatei-in-eine-andere-sprache/">sjib’s blog post in 2022</a>, where the process was described in german:</p>
+<p>The following description relies heavily on <a class="reference external" href="https://www.sjib.ch/wie-uebersetze-ich-eine-interlis-transferdatei-in-eine-andere-sprache/">sjib’s blog post in 2022</a>, where the process was described in German:</p>
 <p>Download and install a <a class="reference external" href="https://www.interlis.ch/downloads/ili2db">current ili2pg version</a>, version 4.9.0 or newer. The following example uses a small Windows batch file. Its header defines the database, password, PostgreSQL installation path, local INTERLIS model directory, port, host, and user:</p>
 <div class="highlight-batch notranslate"><div class="highlight"><pre><span></span><span class="k">set</span> <span class="nv">db</span><span class="p">=</span>dss_translate
 <span class="k">set</span> <span class="nv">pwd</span><span class="p">=</span>mypassword
