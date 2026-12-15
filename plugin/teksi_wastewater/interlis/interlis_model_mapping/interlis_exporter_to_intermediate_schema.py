@@ -1,7 +1,8 @@
 import json
 
 from geoalchemy2.functions import ST_Force2D, ST_GeomFromGeoJSON
-from sqlalchemy import nullslast, or_
+from sqlalchemy import and_, nullslast, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import text
 
@@ -86,11 +87,74 @@ class InterlisExporterToIntermediateSchema:
 
         try:
             self._export()
+            if self.filtered and self.model == config.MODEL_NAME_DSS:
+                self._check_export_dependencies()
             self.abwasser_session.commit()
             self.close_sessions()
         except Exception as exception:
             self.close_sessions()
             raise exception
+
+    def _check_export_dependencies(self):
+        """Use the native constraints; diagnose missing references only on failure."""
+        self.abwasser_session.flush()
+        connection = self.abwasser_session.connection()
+        try:
+            with connection.begin_nested():
+                connection.exec_driver_sql("SET CONSTRAINTS ALL IMMEDIATE")
+        except IntegrityError as error:
+            if getattr(error.orig, "pgcode", None) != "23503":
+                raise
+            # The savepoint restores the mapped rows and deferred constraints.
+            self._diagnose_export_dependencies()
+            # Preserve the original error if diagnostics found no missing rows.
+            raise
+
+    def _diagnose_export_dependencies(self):
+        """Report actual mapped DSS references, not just selected network IDs."""
+        session = self.abwasser_session
+        metadata = self.model_classes_interlis.baseclass.__table__.metadata
+        source_ids = self.tid_maker.source_ids_by_tid()
+        problems = []
+        for table in sorted(metadata.tables.values(), key=lambda table: table.fullname):
+            if table.schema != config.ABWASSER_SCHEMA:
+                continue
+            for fk in sorted(table.foreign_key_constraints, key=lambda fk: fk.name or ""):
+                source = table.alias("source")
+                target = fk.referred_table.alias("target")
+                columns = [source.c[element.parent.name] for element in fk.elements]
+                matches = [
+                    column == target.c[element.column.name]
+                    for column, element in zip(columns, fk.elements)
+                ]
+                exists = select(1).select_from(target).where(and_(*matches)).exists()
+                missing = session.execute(
+                    select(*columns)
+                    .select_from(source)
+                    .where(and_(*(column.is_not(None) for column in columns)), ~exists)
+                    .distinct()
+                    .limit(11)
+                ).all()
+                if not missing:
+                    continue
+                ids = [
+                    "/".join(str(source_ids.get(value, value)) for value in row)
+                    for row in missing[:10]
+                ]
+                detail = (
+                    f"{table.name}.{'/'.join(column.name for column in columns)} "
+                    f"-> {fk.referred_table.name}: {', '.join(ids)}"
+                )
+                if len(missing) > 10:
+                    detail += ", ..."
+                problems.append(detail)
+                logger.error("Missing export dependency: %s", detail)
+        if problems:
+            raise InterlisExporterToIntermediateSchemaError(
+                "The selected objects have missing export dependencies. "
+                "Extend the selection and retry. See the export log for details.\n"
+                + "\n".join(problems)
+            )
 
     def _export(self):
         # Allow to insert rows with cyclic dependencies at once
@@ -2911,17 +2975,22 @@ class InterlisExporterToIntermediateSchema:
         query = self.tww_session.query(
             self.model_classes_tww_od.re_measuring_point_reference_station
         )
-        # if self.filtered:
-        # query = (
-        # query.join(self.model_classes_tww_od.measuring_point)
-        # .join(self.model_classes_tww_od.wastewater_structure)
-        # .join(self.model_classes_tww_od.wastewater_networkelement)
-        # .filter(
-        # self.model_classes_tww_od.wastewater_networkelement.obj_id.in_(self.subset_ids)
-        # )
-        # )
-        # logger.info(f"Selection query: {query.statement}")
+        if self.filtered:
+            exported_station_ids = {
+                tid
+                for (tid,) in self.abwasser_session.query(
+                    self.model_classes_interlis.messstelle.t_id
+                )
+            }
         for row in query:
+            reference_tid = self.get_tid(row.fk_reference_station__REL)
+            measuring_tid = self.get_tid(row.fk_measuring_point__REL)
+            if (
+                self.filtered
+                and reference_tid not in exported_station_ids
+                and measuring_tid not in exported_station_ids
+            ):
+                continue
             messstelle_referenzstelleassoc = self.model_classes_interlis.messstelle_referenzstelleassoc(
                 # FIELDS TO MAP TO ABWASSER.messstelle_referenzstelleassoc
                 # --- baseclass ---
@@ -2929,8 +2998,8 @@ class InterlisExporterToIntermediateSchema:
                 # this class does not inherit vsa_base_common
                 # **self.vsa_base_common(row, "messstelle_referenzstelleassoc"),
                 # --- messstelle_referenzstelleassoc ---
-                referenzstelleref=self.get_tid(row.fk_reference_station__REL),
-                messstelle_referenzstelleassocref=self.get_tid(row.fk_measuring_point__REL),
+                referenzstelleref=reference_tid,
+                messstelle_referenzstelleassocref=measuring_tid,
             )
             self.abwasser_session.add(messstelle_referenzstelleassoc)
             print(".", end="")

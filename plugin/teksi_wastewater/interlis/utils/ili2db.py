@@ -196,6 +196,12 @@ class TidMaker:
         #     logger.info(f"created tid {tid} for {key}")
         return tid
 
+    def source_ids_by_tid(self):
+        """Return source object IDs for mapped transfer IDs."""
+        return {
+            tid: key[1] for key, tid in self._autoincrementer.items() if isinstance(key, tuple)
+        }
+
     def next_tid(self):
         """Get an arbitrary unused tid"""
         key = len(self._autoincrementer)

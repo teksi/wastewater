@@ -3,13 +3,20 @@ import os
 import re
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from qgis.testing import start_app, unittest
 from teksi_wastewater.interlis import config
 from teksi_wastewater.interlis.interlis_importer_exporter import (
     InterlisImporterExporter,
 )
+from teksi_wastewater.interlis.interlis_model_mapping.interlis_exporter_to_intermediate_schema import (
+    InterlisExporterToIntermediateSchema,
+)
 from teksi_wastewater.interlis.utils.ili2db import InterlisTools
+from teksi_wastewater.interlis.utils.various import InterlisImporterExporterError
 from teksi_wastewater.utils.database_utils import DatabaseUtils
 
 # Display logging in unittest output
@@ -102,6 +109,156 @@ class TestInterlis(unittest.TestCase):
         DatabaseUtils.databaseConfig.PGPASS = "postgres"
         DatabaseUtils.databaseConfig.PGPORT = str(PG_PORT)
 
+    def _check_partial_dss_export(self, exporter):
+        catchment = "ch080qwzEZ001008"
+        seed = "ch080qwzAK000001"
+        card = "ch080qwzSK000002"
+        selection = [
+            seed,
+            "ch080qwzAK000037",
+            "ch080qwzAK000043",
+            "ch080qwzAK001117",
+            "ch080qwzAK001206",
+        ]
+        roles = (
+            "sbw_rw_geplantref",
+            "sbw_rw_istref",
+            "sbw_sw_geplantref",
+            "sbw_sw_istref",
+        )
+        stations = ("ch080qwzMS001262", "ch080qwzMS001263")
+        mapper = InterlisExporterToIntermediateSchema
+
+        with DatabaseUtils.PsycopgConnection() as conn, conn.cursor() as cur:
+            cur.execute(
+                "SELECT fk_wastewater_networkelement_rw_planned, fk_special_building_rw_planned, "
+                "fk_special_building_rw_current, fk_special_building_ww_planned, "
+                "fk_special_building_ww_current FROM tww_od.catchment_area WHERE obj_id=%s",
+                (catchment,),
+            )
+            original_catchment = cur.fetchone()
+            self.assertIsNotNone(original_catchment)
+            cur.execute(
+                "SELECT obj_id, fk_wastewater_structure FROM tww_od.measuring_point "
+                "WHERE obj_id IN (%s,%s)",
+                stations,
+            )
+            original_stations = dict(cur.fetchall())
+            self.assertEqual(set(original_stations), set(stations))
+            cur.execute(
+                "SELECT fk_wastewater_structure FROM tww_od.wastewater_networkelement "
+                "WHERE obj_id=%s",
+                (seed,),
+            )
+            structure = cur.fetchone()[0]
+            self.assertIsNotNone(structure)
+
+        def update_catchment(values):
+            with DatabaseUtils.PsycopgConnection() as conn, conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE tww_od.catchment_area SET fk_wastewater_networkelement_rw_planned=%s, "
+                    "fk_special_building_rw_planned=%s, fk_special_building_rw_current=%s, "
+                    "fk_special_building_ww_planned=%s, fk_special_building_ww_current=%s "
+                    "WHERE obj_id=%s",
+                    (*values, catchment),
+                )
+                self.assertEqual(cur.rowcount, 1)
+                conn.commit()
+
+        def update_station(station, parent):
+            with DatabaseUtils.PsycopgConnection() as conn, conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE tww_od.measuring_point SET fk_wastewater_structure=%s WHERE obj_id=%s",
+                    (parent, station),
+                )
+                self.assertEqual(cur.rowcount, 1)
+                conn.commit()
+
+        with TemporaryDirectory() as directory:
+
+            def export(name, ids, missing=False):
+                requested = Path(directory) / f"{name}.xtf"
+                output = requested.with_name(f"{requested.stem}_{config.MODEL_NAME_DSS}.xtf")
+                kwargs = dict(
+                    xtf_file_output=str(requested),
+                    export_models=[config.MODEL_NAME_DSS],
+                    selected_ids=ids,
+                    limit_to_selection=True,
+                    user_interaction=False,
+                )
+                with patch.object(
+                    mapper,
+                    "_diagnose_export_dependencies",
+                    autospec=True,
+                    side_effect=mapper._diagnose_export_dependencies,
+                ) as diagnose:
+                    if missing:
+                        with self.assertRaises(InterlisImporterExporterError) as caught:
+                            exporter.interlis_export(**kwargs)
+                        diagnose.assert_called_once()
+                        self.assertFalse(output.exists())
+                        self.assertTrue(Path(caught.exception.log_path).is_file())
+                        self.assertEqual(
+                            DatabaseUtils.fetchone(
+                                "SELECT count(*) FROM tww_app_pg2ili.einzugsgebiet"
+                            )[0],
+                            0,
+                        )
+                        return caught.exception.additional_text
+                    exporter.interlis_export(**kwargs)
+                    diagnose.assert_not_called()
+                self.assertTrue(output.is_file())
+                return output
+
+            def association_count():
+                return DatabaseUtils.fetchone(
+                    "SELECT count(*) FROM tww_app_pg2ili.messstelle_referenzstelleassoc"
+                )[0]
+
+            try:
+                update_catchment((seed, card, card, card, card))
+                error = export("missing-dependencies", [seed], missing=True)
+                for role in roles:
+                    self.assertIn(f"einzugsgebiet.{role}", error)
+                self.assertIn(card, error)
+                self.assertIn("ueberlauf.ueberlaufnachref", error)
+                self.assertNotIn("messstelle_referenzstelleassoc", error)
+
+                partial = export("complete-selection", selection)
+                obj = self._get_xtf_object(
+                    partial, config.TOPIC_NAME_DSS, "Einzugsgebiet", catchment
+                )
+                self.assertIsNotNone(obj)
+                references = {
+                    child.tag.rsplit("}", 1)[-1].lower(): child.get("REF") for child in obj
+                }
+                for role in roles:
+                    self.assertEqual(references[role], card)
+                self.assertIsNotNone(
+                    self._get_xtf_object(partial, config.TOPIC_NAME_DSS, "Stammkarte", card)
+                )
+                nodes = {
+                    node.get("TID")
+                    for node in ET.parse(partial).getroot().iter()
+                    if node.tag.rsplit(".", 1)[-1].lower() == "abwasserknoten"
+                }
+                self.assertEqual(nodes, set(selection))
+                self.assertEqual(association_count(), 0)
+                exporter._import_validate_xtf_file(str(partial))
+
+                update_station(stations[0], structure)
+                error = export("missing-station", selection, missing=True)
+                self.assertIn("messstelle_referenzstelleassoc.", error)
+                self.assertIn(stations[1], error)
+
+                update_station(stations[1], structure)
+                export("complete-station-association", selection)
+                self.assertEqual(association_count(), 1)
+            finally:
+                update_catchment(original_catchment)
+                for station, parent in original_stations.items():
+                    update_station(station, parent)
+
     def test_dss_dataset_import_export(self):
         # Import organisation
         xtf_file_input = self._get_data_filename(TEST_DATASET_ORGANISATIONS)
@@ -112,6 +269,8 @@ class TestInterlis(unittest.TestCase):
         xtf_file_input = self._get_data_filename(TEST_DATASET_DSS)
         interlisImporterExporter = InterlisImporterExporter()
         interlisImporterExporter.interlis_import(xtf_file_input=xtf_file_input)
+
+        self._check_partial_dss_export(interlisImporterExporter)
 
         # new location for this check
         # check if urgency_figure is imported
