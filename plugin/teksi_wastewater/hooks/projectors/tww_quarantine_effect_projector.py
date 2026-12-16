@@ -1358,7 +1358,9 @@ class TwwQuarantineEffectProjector(
         query = sql.SQL("SELECT {columns} " "FROM {schema}.{table} AS {alias}").format(
             columns=sql.SQL(", ").join(
                 (
-                    sql.SQL("ST_AsEWKB(ST_SnapToGrid(ST_Force2D({alias}.{column}),0.001),'NDR') AS {attribute}").format(
+                    sql.SQL(
+                        "ST_AsEWKB(ST_SnapToGrid(ST_Force2D({alias}.{column}),0.001),'NDR') AS {attribute}"
+                    ).format(
                         alias=sql.Identifier(
                             table_alias,
                         ),

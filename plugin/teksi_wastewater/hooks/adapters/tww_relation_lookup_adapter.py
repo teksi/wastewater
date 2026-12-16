@@ -443,9 +443,9 @@ class TwwRelationLookupAdapter(
             if self._is_geometry(
                 column_property,
             ):
-                if  not include_geometry:
+                if not include_geometry:
                     continue
-                
+
                 expression = self._harmonize_geometry(
                     column_property,
                 )
@@ -882,14 +882,12 @@ class TwwRelationLookupAdapter(
         Return a harmonized PostGIS geometry column, snapped to 1 mm and in 2D.
         This equals the precision in the INTERLIS definitions
         """
-        return self._normalized_geometry_expression(
-            column_property.expression
-            )
+        return self._normalized_geometry_expression(column_property.expression)
 
     def _normalized_geometry_expression(
         self,
         column,
-    )-> ColumnElement:
+    ) -> ColumnElement:
         return func.ST_AsEWKB(
             func.ST_SnapToGrid(
                 func.ST_Force2D(
