@@ -5,8 +5,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from sqlalchemy import and_, inspect, join, or_, select
-from sqlalchemy.orm import ColumnProperty
+from sqlalchemy import and_, func, inspect, join, or_, select
+from sqlalchemy.orm import ColumnElement, ColumnProperty
 from teksi_hooks.capabilities.relation_lookup import (
     RelationLookupCapability,
 )
@@ -440,15 +440,22 @@ class TwwRelationLookupAdapter(
             if attribute_name in identity_attribute_names or attribute_name == "last_modification":
                 continue
 
-            if not include_geometry and self._is_geometry(
+            if self._is_geometry(
                 column_property,
             ):
-                continue
+                if  not include_geometry:
+                    continue
+                
+                expression = self._harmonize_geometry(
+                    column_property,
+                )
+            else:
+                expression = column_property.expression
 
             selected.append(
                 (
                     attribute_name,
-                    column_property.expression,
+                    expression,
                 ),
             )
 
@@ -865,4 +872,30 @@ class TwwRelationLookupAdapter(
                 "geometry_type",
             )
             for column in column_property.columns
+        )
+
+    def _harmonize_geometry(
+        self,
+        column_property: ColumnProperty,
+    ) -> ColumnElement:
+        """
+        Return a harmonized PostGIS geometry column, snapped to 1 mm and in 2D.
+        This equals the precision in the INTERLIS definitions
+        """
+        return self._normalized_geometry_expression(
+            column_property.expression
+            )
+
+    def _normalized_geometry_expression(
+        self,
+        column,
+    )-> ColumnElement:
+        return func.ST_AsEWKB(
+            func.ST_SnapToGrid(
+                func.ST_Force2D(
+                    column,
+                ),
+                0.001,
+            ),
+            "NDR",
         )
