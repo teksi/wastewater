@@ -6,7 +6,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from sqlalchemy import and_, func, inspect, join, or_, select
-from sqlalchemy.orm import ColumnElement, ColumnProperty
+from sqlalchemy.sql import ColumnElement
+from sqlalchemy.orm import ColumnProperty
 from teksi_hooks.capabilities.relation_lookup import (
     RelationLookupCapability,
 )
