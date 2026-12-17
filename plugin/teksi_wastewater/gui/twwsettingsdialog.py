@@ -31,11 +31,10 @@ from qgis.PyQt.QtWidgets import QDialog, QFileDialog
 from teksi_wastewater.utils.database_utils import DatabaseUtils
 from teksi_wastewater.utils.twwlayermanager import TwwLayerManager
 
+from ..utils.twwlogging import configure_file_handler
 from ..utils.ui import get_ui_class
 
 DIALOG_UI = get_ui_class("twwsettingsdialog.ui")
-
-LOGFORMAT = "%(asctime)s:%(levelname)s:%(module)s:%(message)s"
 
 
 class TwwSettingsDialog(QDialog, DIALOG_UI):
@@ -222,7 +221,7 @@ class TwwSettingsDialog(QDialog, DIALOG_UI):
 
     @pyqtSlot()
     def onAccept(self):
-        twwlogger = logging.getLogger("tww")
+        twwlogger = logging.getLogger(__package__.rsplit(".", 1)[0])
         # General settings
         if self.mGbOverrideDefaultProfileTemplate.isChecked() and self.mProfileTemplateFile.text():
             self.settings.setValue("/TWW/SvgProfilePath", self.mProfileTemplateFile.text())
@@ -240,20 +239,9 @@ class TwwSettingsDialog(QDialog, DIALOG_UI):
             self.execAG64LastModificationCombobox()
 
         # Logging
-        if hasattr(twwlogger, "twwFileHandler"):
-            twwlogger.removeHandler(twwlogger.twwFileHandler)
-            del twwlogger.twwFileHandler
-
-        if self.mGbLogToFile.isChecked():
-            logfile = str(self.mLogFile.text())
-            log_handler = logging.FileHandler(logfile)
-            fmt = logging.Formatter(LOGFORMAT)
-            log_handler.setFormatter(fmt)
-            twwlogger.addHandler(log_handler)
-            twwlogger.twwFileHandler = log_handler
-            self.settings.setValue("/TWW/LogFile", logfile)
-        else:
-            self.settings.setValue("/TWW/LogFile", None)
+        logfile = str(self.mLogFile.text()) if self.mGbLogToFile.isChecked() else None
+        configure_file_handler(twwlogger, logfile)
+        self.settings.setValue("/TWW/LogFile", logfile)
 
         if self.mGbOverrideSRID.isChecked():
             srid = str(self.mSRID.text())

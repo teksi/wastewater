@@ -30,6 +30,28 @@ import logging
 
 from qgis.core import Qgis, QgsApplication, QgsMessageLog
 
+LOGFORMAT = "%(asctime)s:%(levelname)s:%(module)s:%(message)s"
+
+
+def remove_owned_handler(logger, name):
+    handler = getattr(logger, name, None)
+    if handler is not None:
+        logger.removeHandler(handler)
+        handler.close()
+        delattr(logger, name)
+
+
+def configure_file_handler(logger, logfile):
+    # Open the replacement before releasing the previous working handler.
+    handler = None
+    if logfile is not None:
+        handler = logging.FileHandler(logfile)
+        handler.setFormatter(logging.Formatter(LOGFORMAT))
+    remove_owned_handler(logger, "twwFileHandler")
+    if handler is not None:
+        logger.addHandler(handler)
+        logger.twwFileHandler = handler
+
 
 class TwwQgsLogHandler(logging.Handler):
     """

@@ -53,9 +53,7 @@ from .utils.plugin_utils import plugin_root_path
 from .utils.qt_utils import OverrideCursor
 from .utils.translation import setup_i18n
 from .utils.twwlayermanager import TwwLayerManager
-from .utils.twwlogging import TwwQgsLogHandler
-
-LOGFORMAT = "%(asctime)s:%(levelname)s:%(module)s:%(message)s"
+from .utils.twwlogging import TwwQgsLogHandler, configure_file_handler, remove_owned_handler
 
 REQUIRED_LAYERS = {
     "vw_network_node",
@@ -114,8 +112,12 @@ class TeksiWastewaterPlugin:
 
         self.interlisImporterExporter = None
 
-        self.initLogger()
-        setup_i18n()
+        try:
+            self.initLogger()
+            setup_i18n()
+        except Exception:
+            self._cleanupLogger()
+            raise
 
     def tr(self, source_text):
         """
@@ -138,20 +140,10 @@ class TeksiWastewaterPlugin:
         loglevel = settings.value("/TWW/LogLevel", "Warning")
         logfile = settings.value("/TWW/LogFile", None)
 
-        if hasattr(self.logger, "twwFileHandler"):
-            self.logger.removeHandler(self.logger.twwFileHandler)
-            del self.logger.twwFileHandler
-
-        current_handlers = [h.__class__.__name__ for h in self.logger.handlers]
-        if self.__class__.__name__ not in current_handlers:
-            self.logger.addHandler(TwwQgsLogHandler())
-
-        if logfile:
-            log_handler = logging.FileHandler(logfile)
-            fmt = logging.Formatter(LOGFORMAT)
-            log_handler.setFormatter(fmt)
-            self.logger.addHandler(log_handler)
-            self.logger.fileHandler = log_handler
+        configure_file_handler(self.logger, logfile or None)
+        if not hasattr(self.logger, "twwQgsLogHandler"):
+            self.logger.twwQgsLogHandler = TwwQgsLogHandler()
+            self.logger.addHandler(self.logger.twwQgsLogHandler)
 
         if "Debug" == loglevel:
             self.logger.setLevel(logging.DEBUG)
@@ -170,6 +162,13 @@ class TeksiWastewaterPlugin:
         self.logger.info("TEKSI Wastewater plugin version " + verno + " started")
 
     def initGui(self):
+        try:
+            self._initGui()
+        except Exception:
+            self._cleanupLogger()
+            raise
+
+    def _initGui(self):
         """
         Called to setup the plugin GUI
         """
@@ -544,6 +543,12 @@ class TeksiWastewaterPlugin:
             )
 
     def unload(self):
+        try:
+            self._unloadGui()
+        finally:
+            self._cleanupLogger()
+
+    def _unloadGui(self):
         """
         Called when unloading
         """
@@ -577,6 +582,11 @@ class TeksiWastewaterPlugin:
             self.iface.removeDockWidget(self.selectionExtenderWidget)
             self.selectionExtenderWidget.deleteLater()
             self.selectionExtenderWidget = None
+
+    def _cleanupLogger(self):
+        if hasattr(self, "logger"):
+            remove_owned_handler(self.logger, "twwFileHandler")
+            remove_owned_handler(self.logger, "twwQgsLogHandler")
 
     def _on_project_cleared(self):
         self._on_tww_project_unavailable()
