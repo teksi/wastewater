@@ -53,7 +53,11 @@ from .utils.plugin_utils import plugin_root_path
 from .utils.qt_utils import OverrideCursor
 from .utils.translation import setup_i18n
 from .utils.twwlayermanager import TwwLayerManager
-from .utils.twwlogging import TwwQgsLogHandler, configure_file_handler, remove_owned_handler
+from .utils.twwlogging import (
+    TwwQgsLogHandler,
+    configure_file_handler,
+    remove_owned_handler,
+)
 
 REQUIRED_LAYERS = {
     "vw_network_node",

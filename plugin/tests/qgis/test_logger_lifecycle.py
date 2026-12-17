@@ -131,7 +131,11 @@ def test_logger_reload(logger_environment, tmp_path):
             logging.getLogger("teksi_wastewater.utils").warning(token)
             assert sum(token in message for message in events) == 1
             assert (tmp_path / "plugin.log").read_text().count(token) == 1
-            owned = next(h for h in logger.handlers if h is not external and isinstance(h, logging.FileHandler))
+            owned = next(
+                h
+                for h in logger.handlers
+                if h is not external and isinstance(h, logging.FileHandler)
+            )
         finally:
             disconnect_project(plugin)
             plugin.unload()
@@ -144,7 +148,9 @@ def test_logger_reload(logger_environment, tmp_path):
 def test_logger_settings(logger_environment, tmp_path):
     _, dialog_class, _, logger, external, events, create_plugin, _ = logger_environment
     plugin = create_plugin()
-    old = next(h for h in logger.handlers if h is not external and isinstance(h, logging.FileHandler))
+    old = next(
+        h for h in logger.handlers if h is not external and isinstance(h, logging.FileHandler)
+    )
     dialog = dialog_class()
     dialog.mGbLogToFile.setChecked(True)
     dialog.mLogFile.setText(str(tmp_path / "new.log"))
@@ -156,12 +162,16 @@ def test_logger_settings(logger_environment, tmp_path):
     assert (tmp_path / "new.log").read_text().count("logger-settings-token") == 1
     assert sum("logger-settings-token" in message for message in events) == 1
     assert "logger-settings-token" not in (tmp_path / "plugin.log").read_text()
-    current = next(h for h in logger.handlers if h is not external and isinstance(h, logging.FileHandler))
+    current = next(
+        h for h in logger.handlers if h is not external and isinstance(h, logging.FileHandler)
+    )
     dialog = dialog_class()
     dialog.mGbLogToFile.setChecked(False)
     dialog.accept()
     assert current.stream is None
-    assert not any(isinstance(h, logging.FileHandler) and h is not external for h in logger.handlers)
+    assert not any(
+        isinstance(h, logging.FileHandler) and h is not external for h in logger.handlers
+    )
     assert plugin.logger is logger
 
 
@@ -180,11 +190,15 @@ def test_logger_unload_failure(logger_environment, monkeypatch):
     _, _, _, logger, external, _, create_plugin, disconnect_project = logger_environment
     plugin = create_plugin()
     plugin.initGui()
-    owned = next(h for h in logger.handlers if h is not external and isinstance(h, logging.FileHandler))
+    owned = next(
+        h for h in logger.handlers if h is not external and isinstance(h, logging.FileHandler)
+    )
     disconnect_project(plugin)
     try:
         with monkeypatch.context() as patch:
-            patch.setattr(plugin.toolbar, "removeAction", Mock(side_effect=RuntimeError("unload failed")))
+            patch.setattr(
+                plugin.toolbar, "removeAction", Mock(side_effect=RuntimeError("unload failed"))
+            )
             with pytest.raises(RuntimeError, match="unload failed"):
                 plugin.unload()
         assert logger.handlers == [external]
@@ -198,7 +212,9 @@ def test_logger_unload_failure(logger_environment, monkeypatch):
 def test_logger_gui_init_failure(logger_environment, monkeypatch):
     _, _, _, logger, external, _, create_plugin, _ = logger_environment
     plugin = create_plugin()
-    owned = next(h for h in logger.handlers if h is not external and isinstance(h, logging.FileHandler))
+    owned = next(
+        h for h in logger.handlers if h is not external and isinstance(h, logging.FileHandler)
+    )
     monkeypatch.setattr(plugin.iface, "mainWindow", Mock(side_effect=RuntimeError("GUI failed")))
     with pytest.raises(RuntimeError, match="GUI failed"):
         plugin.initGui()
