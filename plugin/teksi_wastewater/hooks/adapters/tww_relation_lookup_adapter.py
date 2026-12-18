@@ -5,7 +5,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from sqlalchemy import and_, func, inspect, join, or_, select
+from sqlalchemy import and_, case, func, inspect, join, or_, select
 from sqlalchemy.orm import ColumnProperty
 from sqlalchemy.sql import ColumnElement
 from teksi_hooks.capabilities.relation_lookup import (
@@ -887,14 +887,20 @@ class TwwRelationLookupAdapter(
 
     def _normalized_geometry_expression(
         self,
-        column,
+        column: ColumnElement,
     ) -> ColumnElement:
+        geometry_2d = func.ST_Force2D(column)
+
         return func.ST_AsEWKB(
-            func.ST_SnapToGrid(
-                func.ST_Force2D(
-                    column,
+            case(
+                (
+                    func.ST_HasArc(column),
+                    geometry_2d,
                 ),
-                0.001,
+                else_=func.ST_SnapToGrid(
+                    geometry_2d,
+                    0.001,
+                ),
             ),
             "NDR",
         )

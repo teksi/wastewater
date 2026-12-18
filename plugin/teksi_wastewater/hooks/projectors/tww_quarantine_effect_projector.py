@@ -1359,7 +1359,18 @@ class TwwQuarantineEffectProjector(
             columns=sql.SQL(", ").join(
                 (
                     sql.SQL(
-                        "ST_AsEWKB(ST_SnapToGrid(ST_Force2D({alias}.{column}),0.001),'NDR') AS {attribute}"
+                            "ST_AsEWKB("
+                            "CASE "
+                            "WHEN ST_HasArc({alias}.{column}) THEN "
+                            "ST_Force2D({alias}.{column}) "
+                            "ELSE "
+                            "ST_SnapToGrid("
+                            "ST_Force2D({alias}.{column}), "
+                            "0.001"
+                            ") "
+                            "END, "
+                            "'NDR'"
+                            ") AS {attribute}"
                     ).format(
                         alias=sql.Identifier(
                             table_alias,
