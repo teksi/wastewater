@@ -14,7 +14,7 @@ It is intended for operators who:
 
 The import workflow does not write accepted changes directly into the live TWW
 schema. It creates canonical changes and review artifacts. Applying accepted
-changes is a separate workflow.
+changes is a separate workflow. See :doc:`review-lifecycle`.
 
 For mapping, rights and provider configuration, see
 :doc:`../sysadmin/index`.
@@ -80,7 +80,10 @@ Contents
    workflow-overview
    baseline-import
    incremental-import
-   review-results
+      review-results
+   review-lifecycle
+
    operations-and-values
    recovery-and-reruns
    troubleshooting
+

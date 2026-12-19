@@ -118,3 +118,11 @@ Fixtures should distinguish:
 
 Avoid fixtures where all identifiers are identical, because they hide
 namespace defects.
+
+Additional regression coverage
+------------------------------
+Test projection-backed dispatch separately from attribute-backed dispatch,
+including source-reference resolution and source-class alignment. Test
+``create``/``accept``/``reject``/``persist`` lifecycle guards, rejection of
+unaccepted jobs, trusted-import quarantine locking, baseline-before-incremental
+application, and recovery after a failure in the second persistence phase.

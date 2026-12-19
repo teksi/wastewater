@@ -1,8 +1,10 @@
 Workflow Overview
 =================
 
-The import workflow transforms source data into canonical TWW changes without
-directly modifying the live TWW schema.
+Review-job creation transforms source data into canonical TWW changes without
+directly modifying the live TWW schema. Applying an accepted job is a separate
+operation. The integration also has a trusted-import path, which does not
+create review features or require acceptance.
 
 Processing stages
 -----------------
@@ -204,3 +206,4 @@ The following conditions should hold for every workflow:
 * the provider and dataowner context is correct;
 * a pending job is created only after successful classification and review
   generation.
+

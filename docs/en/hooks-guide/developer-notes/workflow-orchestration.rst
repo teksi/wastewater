@@ -38,6 +38,10 @@ The service uses the following collaborators.
 
 ``TwwDiffSchemaService``
    Stores prepared sources and persisted review jobs.
+``TwwReviewApplicationService``
+   Applies an accepted review job through persistence services.
+``TwwTrustedImportService``
+   Tracks a trusted import without review features or an acceptance step.
 
 ``RelationLookupCapability``
    Retrieves current canonical objects.
@@ -174,3 +178,4 @@ The orchestration layer should enforce:
 * a successful incremental finalization clears its prepared source;
 * unsupported job modes fail before expensive processing;
 * required collaborators are present before import starts.
+

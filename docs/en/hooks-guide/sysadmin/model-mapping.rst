@@ -40,19 +40,17 @@ Canonical identifiers do not change with source language.
 Mapping types
 -------------
 
-A class may use one of two projection styles.
-
+A class may use an attribute-backed or a projection-backed strategy.
 Attribute-backed mapping
    Maps source attributes directly to canonical attributes.
+Projection-backed mapping
+   Delegates the complete source-class projection to a dedicated effect
+   projector. The current integration includes
+   ``TwwCanonicalViewEffectProjector`` for AG-XX canonical-view projections.
+   This is not equivalent to invoking a SQL function per row.
 
-Function-backed mapping
-   Passes a source row to a SQL projection function that returns canonical
-   effects. These are mainly intended for model extensions with more complex
-   semantic transformations.
-
-A single class must not mix a function-backed projection with direct
-attribute projection unless the mapping schema explicitly supports that
-combination.
+A projection-backed class is handled as a complete class projection. Do not
+assume direct attribute mappings are merged into it.
 
 Attribute-backed mapping
 ------------------------
@@ -76,31 +74,23 @@ The source class and attribute use identifiers from the imported source model.
 
 The target class and attribute use canonical identifiers.
 
-Function-backed mapping
------------------------
-
-Use a function-backed mapping where:
+Projection-backed mapping
+-------------------------
+Use a projection-backed mapping where:
 
 * one source row affects several canonical objects;
 * the canonical target depends on source context;
 * several effects must be created;
 * direct attribute mapping is insufficient.
 
-.. code-block:: yaml
+The current implementation delegates projection-backed classes to
+``TwwCanonicalViewEffectProjector``. Its supported mappings and source
+references must be configured according to the installed ``tww_hooks`` mapping
+schema. Do not copy older ``function:`` examples into new configurations
+without checking that the deployed parser supports them.
 
-   classes:
-
-     GepKnoten:
-       function:
-         schema: tww_app
-         name: fct_agxx_gepknoten_mapping_jsonb
-         parameters:
-           row: $row
-
-The SQL function returns a canonical effect document.
-
-For the effect format, see the JSONB mapping documentation in the developer
-section.
+For the effect-document contract, see :doc:`../developer-notes/jsonb-mapping`.
+For implementation details, see :doc:`../developer-notes/canonical-view-projection`.
 
 Explicit and implicit mappings
 ------------------------------
@@ -330,3 +320,4 @@ Validation detects:
 * ambiguous relation roles;
 * incompatible function and attribute mappings;
 * foreign keys without a canonical target.
+

@@ -24,8 +24,12 @@ For implementation details, service boundaries and extension points, see
 Configuration areas
 -------------------
 
-The framework uses two main configuration areas.
+The framework uses three configuration areas. Model mappings are generally
+packaged with the plugin; rights and provider assignments can be deployment
+profiles. The three areas are:
 
+Model mapping
+   Defines source-to-canonical correspondence and projection selection.
 Rights
    Defines which privileges are required to create, update or delete
    canonical TWW objects and attributes.
@@ -143,3 +147,4 @@ Contents
    model-mapping
    rights
    providers
+

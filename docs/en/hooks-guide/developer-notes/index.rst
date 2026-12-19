@@ -11,7 +11,9 @@ It is intended for developers who:
 * integrate hooks into the TEKSI wastewater QGIS plugin;
 * implement source-model mappings;
 * extend rights evaluation;
-* implement review and persistence adapters;
+* implement review and    persistence
+   review-application
+ adapters;
 * diagnose mapping, projection and workflow failures.
 
 The developer documentation focuses on runtime behavior, component boundaries
@@ -84,7 +86,8 @@ Contents
    workflow-orchestration
    canonical-model
    model-mapping
-   jsonb-mapping
+   canonical-view-projection
+
    projection-modes
    identities-and-relations
    effects-and-changes
@@ -95,3 +98,4 @@ Contents
    extension-points
    testing
    troubleshooting
+

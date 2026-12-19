@@ -67,12 +67,10 @@ Specialized evaluators should retain the generic per-change context contract.
 Function mappings
 -----------------
 
-SQL function mappings are an extension point for complex projections.
-
-A projection function must return a supported canonical effect document.
-
-Functions should not bypass canonical identity, attribute and effect
-validation.
+Complex projections use the ``CanonicalViewEffectProjector`` protocol in the
+current TWW integration. ``TwwCanonicalViewEffectProjector`` is injected into
+``TwwQuarantineEffectProjector``. Projection results must preserve canonical
+identity, attribute and effect validation.
 
 Canonical metadata
 ------------------
@@ -85,3 +83,4 @@ Alternative canonical metadata adapters may load:
 * test fixtures.
 
 All implementations must provide stable canonical IDs.
+

@@ -101,8 +101,9 @@ declarations.
 
 Child entries override parent entries with the same key.
 
-Function mappings are not inherited as partial projections. A function mapping
-represents a complete row-level projection.
+Projection-backed class mappings are selected as complete projections, not
+merged into inherited attribute mappings. Direct projection declarations are
+resolved separately from attribute-backed class declarations.
 
 Source identifiers
 ------------------
@@ -127,3 +128,4 @@ The final mapping is checked for:
 * known canonical target attributes;
 * identity coverage for every target class;
 * supported function or attribute mapping structure.
+

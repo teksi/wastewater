@@ -1,11 +1,13 @@
 JSONB Mapping
 =============
 
-Complex mappings are represented by row-level SQL projection functions.
+Complex source mappings can produce canonical effects through a projection-backed
+class mapping. The current TWW integration includes a Python
+``TwwCanonicalViewEffectProjector`` for canonical-view projections. Do not
+assume that every complex mapping is executed by a row-level SQL function.
 
-A projection function converts a source row into a canonical JSONB effect
-document. The document can be compared for diff generation or passed to a
-generic persistence function.
+The JSON payload below illustrates the generic effect-document contract. It is
+not evidence that the current projector calls a SQL function for each row.
 
 Effect kinds
 ------------
@@ -40,7 +42,7 @@ Example
               "fk_wastewater_node": "ch123456AG987654"
             }
           },
-          "tww_attribute_id": "ag64_function",
+          "attribute_id": "ag64_function",
           "value": 1234
         },
         {
@@ -63,3 +65,4 @@ Example
         }
      ]
    }
+

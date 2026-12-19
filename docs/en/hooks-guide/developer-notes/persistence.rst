@@ -1,8 +1,9 @@
 Persistence
 ===========
 
-Persistence is divided into prepared-source storage and final diff-job
-storage.
+Persistence has two distinct meanings: staging a prepared source or pending
+review job in ``tww_diff``, and applying an accepted job to the live database.
+These must not be conflated. See :doc:`review-application` for the second path.
 
 Prepared sources
 ----------------
@@ -75,3 +76,4 @@ A failure must not leave a result that appears complete.
 
 Where partial rows may exist, the adapter must expose cleanup or replacement
 semantics.
+

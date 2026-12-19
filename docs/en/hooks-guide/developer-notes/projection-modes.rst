@@ -53,7 +53,7 @@ It may include:
 * explicit class attributes;
 * explicit localized relations;
 * inferred unambiguous foreign keys;
-* function-backed mappings.
+* explicitly declared projection-backed mappings.
 
 Explicit-only projection
 ------------------------
@@ -65,7 +65,7 @@ It may include:
 * explicit class attributes;
 * applicable explicit defaults;
 * explicitly selected direct mappings;
-* function-backed mappings.
+* explicitly declared projection-backed mappings.
 
 Implicit mapping may provide structural support:
 
@@ -113,3 +113,4 @@ Use separate provider instances:
    incremental provider
        explicit_only
        own cache
+

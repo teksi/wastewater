@@ -170,3 +170,13 @@ For failed workflows, retain:
 * ili2pg version;
 * validation log;
 * generated review job identifier, if any.
+
+Failure during accepted-job application
+---------------------------------------
+Applying an accepted review job is different from creating a pending job.
+For a baseline-plus-incremental job, the persistence service applies the base
+source first and then the incremental source. The live importer uses separate
+transaction scopes, so a failed multi-source application is not automatically
+rolled back as one unit. Retain the application log and backup manifest; inspect
+job state, restored quarantine schemas and committed phases before retrying.
+Do not repeat ``persist`` blindly.

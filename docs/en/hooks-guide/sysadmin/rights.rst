@@ -55,11 +55,11 @@ A rights file normally contains privilege names, settings, defaults and classes.
 
 .. code-block:: yaml
 
-    privileges:
-    DBW_WI:
-        labels:
-        de: Datenbewirtschafter Werkinformation
-        fr: Gestionnaire cadastral
+   privileges:
+     DBW_WI:
+       labels:
+         de: Datenbewirtschafter Werkinformation
+         fr: Gestionnaire cadastral
 
    settings:
      allow_transitive_transitions: true
@@ -309,3 +309,12 @@ For example, these identifiers are different:
    infiltration_instalation
 
 Validate rights coverage before running production imports.
+
+Wildcard defaults and schema compatibility
+------------------------------------------
+The existing guides show both ``defaults.attribute_defaults`` and
+``defaults.wildcard_attributes`` for wildcard rules. These are not interchangeable
+without confirmation from the deployed ``tww_hooks`` parser. Validate the actual
+YAML schema and use one supported key consistently in examples and deployment.
+Likewise, derived-rights examples use both ``relation`` and
+``local_attribute``. Verify the supported field before copying either example.
