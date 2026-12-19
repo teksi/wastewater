@@ -178,4 +178,3 @@ The orchestration layer should enforce:
 * a successful incremental finalization clears its prepared source;
 * unsupported job modes fail before expensive processing;
 * required collaborators are present before import starts.
-

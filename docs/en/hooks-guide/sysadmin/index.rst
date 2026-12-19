@@ -147,4 +147,3 @@ Contents
    model-mapping
    rights
    providers
-

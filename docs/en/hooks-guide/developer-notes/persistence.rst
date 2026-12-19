@@ -76,4 +76,3 @@ A failure must not leave a result that appears complete.
 
 Where partial rows may exist, the adapter must expose cleanup or replacement
 semantics.
-

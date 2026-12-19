@@ -320,4 +320,3 @@ Validation detects:
 * ambiguous relation roles;
 * incompatible function and attribute mappings;
 * foreign keys without a canonical target.
-

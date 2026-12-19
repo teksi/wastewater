@@ -128,4 +128,3 @@ The final mapping is checked for:
 * known canonical target attributes;
 * identity coverage for every target class;
 * supported function or attribute mapping structure.
-

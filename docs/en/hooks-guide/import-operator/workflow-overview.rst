@@ -206,4 +206,3 @@ The following conditions should hold for every workflow:
 * the provider and dataowner context is correct;
 * a pending job is created only after successful classification and review
   generation.
-

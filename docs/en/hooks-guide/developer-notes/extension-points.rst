@@ -83,4 +83,3 @@ Alternative canonical metadata adapters may load:
 * test fixtures.
 
 All implementations must provide stable canonical IDs.
-
