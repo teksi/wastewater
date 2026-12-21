@@ -116,11 +116,20 @@ def vw_tww_wastewater_node(
     DECLARE
       dx float;
       dy float;
+      ws_detail_geom_null bool;
     BEGIN
       {update_wn}
       {update_ne}
 
-      IF NOT ST_Equals( OLD.situation3d_geometry, NEW.situation3d_geometry) THEN
+      SELECT (ws.detail_geometry3d_geometry is NULL)
+      INTO ws_detail_geom_null
+      FROM tww_od.wastewater_structure ws
+      WHERE ws.obj_id = NEW.fk_wastewater_structure;
+
+      IF
+        NOT ST_Equals( OLD.situation3d_geometry, NEW.situation3d_geometry)
+        AND ws_detail_geom_null is True
+      THEN
         dx = ST_X(NEW.situation3d_geometry) - ST_X(OLD.situation3d_geometry);
         dy = ST_Y(NEW.situation3d_geometry) - ST_Y(OLD.situation3d_geometry);
         -- Move reach point node as well

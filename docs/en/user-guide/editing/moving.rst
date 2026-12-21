@@ -56,22 +56,30 @@ The detail geometry does not move (layer wastewater_structure in layergroup Wast
 .. note:: Reaches, that are connected to one of the moved reaches, are still connected with the foreign key, but did not move. You have to corrected manually if necessary.
 
 
-Moving a cover / a node
---------------------------
-To move just a cover or just a node, you work with the specific layer:
-Cover: Layergroup Wastewater Structures / Structure Parts, layer vw_cover
-Nodes: Layergroup Hydraulic, layer vw_wastewater_node
+Moving a cover
+--------------
+To move only a cover, you work with the specific layer in the layer group Wastewater Structures / Structure Parts, layer ``vw_cover``
 
 * Select the specific layer
 * Set the layer to edit mode
 * Select the **Move Feature** tool (standard QGIS tool in the advanced digitizing toolbar) or the **Vertex Tool**
 * Deselect the button **Enable Topological Editing**
-* Left Click one the cover/node point you want to move and left click again at the new place.
-* To update the topology, click on the TWW - **SQL** Button (not necessary when moved just covers).
+* Left Click one the cover point you want to move and left click again at the new place.
 
-Moving a reachpoint
---------------------------
-There is no reachpoint layer in the TWW-project. You edit reachpoints as part of the reach in layer **vw_tww_reach**.
+
+Moving a wastewater node
+------------------------
+Moving a wastewater node follows the same rules as moving a wastewater structure, unless its linked wastewater structure has a detail geometry.
+You work with the specific layer in the layer group Hydraulic, layer ``vw_tww_wastewater_node``.
+
+If a wastewater node's ``fk_wastewater_structure`` points to a structure with a detail geometry, the linked reaches are not moved. Moving the geometry
+works exactly as moving a cover.
+
+Moving a wastewater node will not update the topology. To update the topology, click on the TWW - **SQL** Button.
+
+Moving a reach point
+--------------------
+There is no reach point layer in the TWW-project. You edit reach points as part of the reach in layer **vw_tww_reach**.
 
 * Select the **vw_tww_rach** layer
 * Set the layer to edit mode
@@ -80,7 +88,7 @@ There is no reachpoint layer in the TWW-project. You edit reachpoints as part of
 * Left Click one the start- or endpoint of the reach you want to move and left click again at the new place.
 * To update the topology, click on the TWW - **SQL** Button
 
-.. note:: Set the layer **Topology**/**vw_network_node** visible to see the reachpoints location (not there attributes).
+.. note:: Set the layer **Topology**/**vw_network_node** visible to see the reach points' locations (not their attributes).
 
 
 
