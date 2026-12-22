@@ -1,0 +1,891 @@
+INTERLIS 2.3;
+!!  Das Datenmodell 96-AG (früher bekannt unter "GEP_AGIS") beschreibt die kantonale 
+!!  Ausgestaltung des Geobasisdatensatzes CH-128 Regionale Entwässerungsplanung REP
+!!  und CH-129 Kommunale Entwässerungsplanung GEP.
+!!  Das Datenmodell 96-AG dient als Basis für die Erarbeitung der GEP der 2. Generation 
+!!  und der Abgabe der relevanten Daten an die Behörde (Abteilung für Umwelt) im 
+!!  Kanton Aargau. Der Teil Infrastruktur des Abwassernetzes kann mit dem Datenmodell 
+!!  AG-64 beschrieben werden.
+!!  Das Datenmodell 96-AG (GEP) basiert auf den Datenstrukturen von VSA DSS bzw. VSA DSS Mini.
+!!  Erweiterungen gegenüber den VSA-Modellen (Ausgabe 2015) sind entsprechend gekennzeichnet.
+!! 
+!!   OBJ_ID (Objektidentifikator):
+!!
+!!   Sämtliche Tabellen enthalten einen OBJ_ID, der als IDENT definiert ist.
+!!   Dieser setzt sich mit Vorteil aus 2 Teilen (Präfix und Suffix) zusammen. 
+!!   Der Präfix ist 8 Stellen lang und kann auf www.interlis.ch --> OID pro 
+!!   Auftrag bezogen werden. Der Präfix sieht z.B. so aus: ch09jedx.
+!! 
+!!   Der 2. Teil (Suffix) ist 8 Zeichen lang und ist über die gesamte Lebens-
+!!   dauer des Objekts konstant sowie über den gesamten Auftrag eindeutig. Die
+!!   8 Zeichen sind Zahlen, die mit 00000001 beginnen und aufgezählt 
+!!   werden. Wenn die grösste Zahl (99999999) erreicht wird, sind Buch-
+!!   staben einzusetzen (A0000000).
+!!   
+!!   Ein Beispiel für einen OBJ_ID wäre demnach ch09jedxA0024651
+!!   
+!!   Die Attribute OBJ_ID, Datenbewirtschafter_* und Letzte_Aenderung_* sind wichtig
+!!   für die Nachführung der Informationen bei den verantwortlichen Stellen. Anhand der OBJ_ID
+!!   wird ein GEPKnoten oder eine GEPHaltung eindeutig maschinell
+!!   identifiziert.  Mittels Vergleich des Änderungsdatums zwischen letzter Lieferung
+!!   und vorletzter Lieferung kann festgestellt werden, ob das Objekt verändert wurde.
+!!   Letzte_Aenderung_* enthält im Normalfall das Datum, an dem die Veränderung vorgenommen 
+!!   wurde, im Ausnahmefall das Datum des Exports (nur in ersten Datenlieferung zulässig).
+!!
+!!   TID (Transfer-ID):
+!!   Die Transfer-ID ist 21 Zeichen lang (siehe am Ende des Datenmodells die
+!!   Einstellung TIDSIZE = 21 und TID = ANY). Damit kann sie die jeweilige 
+!!   OBJ_ID der Objekte aufnehmen. 
+!!
+!!   Weitere Informationen zu Modell und Erfassungs-Vorschriften sind im Ordner 
+!!   Siedlungsentwässerung, Kapitel 17 zu finden. 
+!!   www.ag.ch/siedlungsentwässerung
+!!   
+!!   Grundlagen: 
+!!         - Ordner "Siedlungsentwässerung", AfU Kt. AG, 1.7.2009, rev. 2022
+!!         - Datenstruktur Siedlungsentwässerung (VSA DSS), März 2008, Mai 2015
+!!         - Datenmodell VSA DSS Mini, Mai 2015
+!!         - GEP-Musterpflichtenheft - Beilage: Minimalumfang VSA DSS, Vers. 1.0
+!!         - Datenmodell GEP_AGIS_Infrastruktur (AG-64, Abwasserkataster)
+!! 
+!!   Version: 2.0.0
+!!   Filename: "Genereller_Entwaesserungsplan_AG_V20_2023-04-21_IL23.ILI"
+!!   Striktes Modell für einfache Validierung 
+!! 
+!!   Letzter Update: 05.06.2015 (Version nach AfU-interner Vernehmlassung)
+!!                   09.12.2016 (Angepasste Länge der OBJ_ID)
+!!                   28.02.2017 (Anpassung Reihenfolge Organisationstyp)
+!!                   09.06.2017 (Umbennenung aufgrund GeoIV - neuer Datensatz, Erweiterung
+!!                               Klasse SBW_Einzugsgebiet, Klasse Entwässerungssystem
+!!                               gelöscht, Anpassungen Kategorie in Klasse Massnahme)
+!!                   23.04.2018  Bemerkung_WI in GEPKnoten nachgetragen,
+!!                               Lichte_Breite_Soll --> Lichte_Breite_geplant
+!!                   18.05.2018  Verschiedene kleine Korrekturen zur Abstimmung mit 
+!!                               AG-64 und physischem Modell
+!!                   14.06.2018  Referenz auf Base und SIA auf Interlis-Repository angepasst.
+!!                               Änderungen in Handhabung UNIQUE (Bezeichnung) 
+!!                   09.05.2018  Redaktionelle Anpassungen in den Kommentaren nach Freigabe
+!!                               durch das AGIS Board
+!!                   03.02.2023  Anpassung Pflichtattribute aufgrund Änderungen im Checkservice
+!!                               beziehungsweise zur besseren Abstimmung mit dem Bundesmodell CH-129.1
+!!                               verschiedene kleinere Korrekturen
+!!                               Klasse Gemeinde und verschachtelte Organisationen obsolet, gestrichen
+!!                               Klasse Stammkarte und Beziehung zu PAA obsolet, da in Anwendung Sonderbauwerke gehalten
+!!                   21.04.2023  Fassung genehmigt vom AGIS Board, Versionsnummer auf 2.0.0 erhöht
+!!
+!!   INTERLIS-Modell erstellt durch: Acht Grad Ost AG, 8952 Schlieren
+!!                   Nachführung duch Acht Grad Ost AG, 8952 Schlieren
+!!                   Verantwortlich: Abteilung für Umwelt, BVU, Aarau
+!!  
+!!  +=======================================================================+
+!!  
+!!  
+CONTRACTED MODEL Genereller_Entwaesserungsplan_AG  (de) 
+AT "https://models.geo.ag.ch"
+VERSION "2.0.0 vom 21.04.2023"  = 
+  IMPORTS Units;
+	/** Modell im Repository http://models.interlis.ch/SIA405/Base_d-20140418.ili, MODEL Base_LV95, Version 2014-04-18 */
+	IMPORTS Base_LV95;
+	/** Modell im Repository http://models.interlis.ch/SIA405/SIA405_Base_d-20140618.ili, MODEL SIA405_Base_LV95, Version 2014-06-18 */
+	IMPORTS SIA405_Base_LV95;
+  IMPORTS UNQUALIFIED INTERLIS;
+
+UNIT
+  Einwohner_pro_Hektare [EWha] = (Units.CountedObjects/Units.ha);
+  Liter_pro_Sekunde_Hektare [lsha] = (SIA405_Base_LV95.ls/Units.ha);
+  
+TOPIC GEP_AGIS =
+  DOMAIN
+	Zustandsklassen = (     !! Zustandsklassen. Beschreibung des baulichen Zustands des Kanals. Nicht zu verwechseln mit den Sanierungsstufen, welche die Prioritäten der Massnahmen bezeichnen (Attribut Sanierungsbedarf).
+	  Z0,  !! Nicht mehr funktionstüchtig: Der Kanal ist bereits oder demnächst nicht mehr durchgängig: Kanal eingestürzt, totale Verwurzelung oder andere Abflusshindernisse. Der Kanal verliert Wasser (Exfiltration / mögliche Grundwasserverschmutzung).
+	  Z1,  !! Starke Mängel: Bauliche Schäden, bei welchen die statische Sicherheit, Hydraulik oder Dichtheit nicht mehr gewährleistet ist: Rohrbrüche axial oder radial, Rohrdeformationen, visuell sichtbare Wassereintritte oder Wasseraustritte, Löcher in der Rohrwand, stark vorstehende seitliche Anschlüsse, starke Verwurzelungen, Rohrwand stark ausgewaschen. Ungeeignetes Rohrmaterial.
+	  Z2,  !! Mittlere Mängel: Bauliche Mängel, welche die Statik, Hydraulik oder Dichtheit beeinträchtigen: breite Rohrfugen, nicht verputzte Einläufe, Risse, leichte Abflusshindernisse wie Verkalkungen, vorstehende seitliche Anschlüsse, leichte Rohrwandbeschädigungen, einzelne Wurzeleinwüchse, Rohrwand ausgewaschen usw.
+	  Z3,  !! Leichte Mängel: Bauliche Mängel oder Vorkommnisse, welche für die Dichtheit, Hydraulik oder Rohrstatik einen unbedeutenden Einfluss haben: breite Rohrfugen, schlecht verputzte seitliche Anschlüsse, leichte Deformation bei Kunststoffleitungen, leichte Auswaschungen usw.
+	  Z4,  !! Keine Mängel
+	  unbekannt
+	);
+    
+	Statustyp_Bauwerk EXTENDS SIA405_Base_LV95.Status =   (       !! Betriebs- und Planungszustand, in dem sich das Abwasserbauwerk befindet, angepasst auf VSA DSS
+	  !! ausser_Betrieb,   wird aus SIA405.Base übernommen
+      in_Betrieb (         !! Erweiterung zu SIA405.Base
+        in_Betrieb,
+        provisorisch,      !! Provisorisches Bauwerk, welches temporär ein anderes ersetzt (z.B. nach Schadensfall)
+        wird_aufgehoben
+     ),
+     tot (                 !! Erweiterung zu SIA405.Base
+       aufgehoben_nicht_verfuellt,
+       aufgehoben_unbekannt,     !! Das Abwasserbauwerk ist aufgehoben, aber es ist nicht bekannt, ob es verfüllt ist oder nicht.
+       verfuellt                 !! Das Abwasserbauwerk ist verfüllt und aufgehoben.
+     ),
+     !! unbekannt,         wird aus SIA405.Base übernommen
+     weitere (             !! Erweiterung zu SIA405.Base
+        Berechnungsvariante,
+        geplant,
+        Projekt
+     )
+    );   
+
+	NutzungstypAG =  (           !! Für primäre Abwasseranlagen gilt: heute zulässige Nutzung. Für sekundäre Abwasseranlagen gilt: heute tatsächliche Nutzung.
+	  andere,                    !! (A - Code für Beschriftung) - z.B. auch Zugang, Be- und Entlüftung
+	  Gewaesser,                 !! (BW) - Entspricht dem VSA-Begriff "Bachwasser", offen oder eingedolt; Wasser eines Fliessgewässers, das gemäss seinem natürlichen Zustand oberflächlich, aber an einigen Orten auch in unterirdischen Leitungen abfliesst.
+	  Schmutzwasser,             !! (SW) - Durch Gebrauch verändertes Wasser (häusliches, gewerbliches oder industrielles Abwasser), das in eine Entwässerungsanlage eingeleitet und einer Abwasserbehandlung zugeführt werden muss. Schmutzabwasser gilt als verschmutztes Abwasser im Sinne des Gewässerschutzgesetzes (SN 592 000)
+	  Mischwasser,               !! (MW) - Entspricht dem VSA-Begriff "Mischabwasser";  1. Mischung von Schmutz- und Regenabwasser, die gemeinsam abgeleitet werden 2. Abwasser, welches aus einer Mischung von Schmutzabwasser und Regenabwasser besteht.
+	  Entlastetes_Mischwasser,   !! (EW) - Oder auch Entlastungswasser, entspricht dem VSA-Begriff; Wasser aus einem Entlastungsbauwerk, welches zum Vorfluter geführt wird. In dieser Haltung darf kein Schmutzabwasser eingeleitet werden.
+	  Industrieabwasser,         !! (CW) - Unter Industrieabwasser werden alle Abwässer verstanden, die bei Produktions- und Verarbeitungsprozessen in der Industrie anfallen. Industrieabwässer müssen i.d.R. vorbehandelt werden, bevor sie in öffentliche Kläranlagen eingeleitet werden können (siehe Indirekteinleiter). Bei direkter Einleitung in Gewässer (siehe Direkteinleiter) ist eine umfangreiche Reinigung in speziellen werkseigenen Kläranlagen erforderlich.
+	  Fremdwasser,               !! (KW) - Oder auch Sickerwasser, Kühlwasser usw.; entspricht dem VSA-Begriff "Reinabwasser";   Sicker-, Grund-, Quell- und Brunnenwasser sowie Kühlwasser aus Durchlaufkühlungen. Gemäss Gewässerschutzgesetz gilt Reinabwasser als unverschmutztes Abwasser (SN 592'000).
+	  Sauberwasser,              !! (DW) – Dachwasser und Fremdwasser bzw. unverschmutztes Regenwasser und Fremdwasser; Zuordnung zu verschmutztem oder unverschmutztem Abwasser erfolgt nach der Gewässerschutzgesetzgebung. 
+	  Platzwasser,               !! (PW) -  Erweiterung gegenüber VSA DSS / VSA DSS Mini, gilt innerhalb Baugebiet als verschmutztes Regenwasser
+	  Strassenwasser,            !! (StW) - Erweiterung gegenüber VSA DSS / VSA DSS Mini, gilt innerhalb Baugebiet als verschmutztes Regenwasser
+	  unbekannt                  !! (U)
+	);
+	
+	FunktionBauwerkAG =   (                     !! Liste mit VSA DSS abgeglichen 
+	  abflussloseGrube,
+	  Absturzbauwerk,  
+      Abwasserfaulraum,                         !! Abwasserfaulraum: 3 Kammern 
+	  andere,
+	  Be_Entlueftung,  
+	  Dachwasserschacht,
+	  Duekerkammer, 
+	  Duekeroberhaupt,
+	  Einlaufschacht,  
+	  Einleitstelle_gewaesserrelevant,           
+	  Einleitstelle_nicht_gewaesserrelevant,     
+	  Entwaesserungsrinne,  
+      Faulgrube,                                 !! Faulgrube: 2 Kammern
+	  Gelaendemulde,                                
+	  Geleiseschacht,                           
+	  Geschiebefang,                                
+	  Guellegrube,                               !! Gülle- oder Jauchegrube
+      Klaergrube,                                !! Eine Klärgrube (1 Kammer) dient der Entwässerung einer Liegenschaft, die nicht an die öffentliche Kanalisation angeschlossen ist. Eine Klärgrube ist üblicherweise ein beckenartiges, unterirdisches Bauwerk, in dem sich die festen Stoffe am Boden absetzen, Klärgruben müssen periodisch geleert werden.
+      Kontrollschacht,                             
+	  Leitungsknoten,                              
+	  Messstelle,                                  
+	  Oelabscheider,                               
+	  Pumpwerk,                               
+	  Regenbecken_Durchlaufbecken,               !! Mischsystem, neue Bezeichnung
+	  Regenbecken_Fangbecken,                    !! neue Bezeichnung
+	  Regenbecken_Fangkanal,                     !! neu
+	  Regenbecken_Regenklaerbecken,              !! Trennsystem, neue Bezeichnung
+	  Regenbecken_Regenrueckhaltebecken,         !! neue Bezeichnung
+	  Regenbecken_Regenrueckhaltekanal,          !! neu
+	  Regenbecken_Stauraumkanal,                 !! neu, auch Speicherkanal
+	  Regenbecken_Verbundbecken,                 !! neue Bezeichnung
+	  Regenueberlauf,                            !! neu, entspricht auch Hochwasserentlastung
+	  Schlammsammler,                            !! mit Geruchsverschluss, (SN592 000)
+	  Schwimmstoffabscheider,   
+	  seitlicherZugang,  
+	  Spuelschacht,  
+	  Trennbauwerk,                               !! neue Bezeichnung  
+	  unbekannt,
+	  Versickerungsanlage (                       !! bei zentralen und vom Kanton bewilligten Anlagen im Industrie- und Gewerbegebiet wird Stammkarte angelegt, erweitert zu VSA
+	    Versickerungsbecken,                      !! auch Mulden, Typ 1 gemäss Ordner Siedlungsentwässerung, Kapitel 14.9
+		Kieskoerper,                              !! Typ 2
+		Versickerungsschacht,                     !! Typ 3a
+		Versickerungsstrang,                      !! Typ 3b
+		Versickerungsschacht_Strang,              !! Typ 3c
+		Retentionsfilterbecken,                   !! Typ 4
+		andere,
+		unbekannt),
+	  Wirbelfallschacht,  
+	  Abwasserreinigungsanlage,                   !! ab hier Erweiterung gegenüber VSA DSS / VSA DSS Mini, insbesondere auch für Liegenschaftsentwässerung                    
+	  Anschluss,                                  
+	  Bodenablauf,                                
+	  Oelrueckhaltebecken,                         
+	  Regenwasserrechen,                           
+	  Regenwassersieb,                             
+	  Rohrbruecke,                                 
+	  Schlammfang,                                !! ohne Geruchsverschluss, (SN592 000)
+	  Strassenwasserbehandlungsanlage,   
+	  Vorbehandlung                               !! neu, z.B. bei Gewerbebauten
+	);
+	
+	Dringlichkeitsstufen = (      !! Dringlichkeitsstufen und Zeithorizont für bauliche Massnahmen
+	  dringend,                   !! Die Massnahmen sind dringend auszuführen. Sofortmassnahmen wie bei Stufe 0 (kurzfristig) sind zu prüfen. Zeithorizont 3-4 Jahre.
+	  keiner,                     !! Es sind keine Massnahmen bis zur nächsten Zustandserfassung und Zustandsbeurteilung erforderlich. Zeithorizont >= 10 Jahre.
+	  kurzfristig,                !! Die Massnahmen sind sehr dringend und kurzfristig auszuführen. Im Sinne von Sofortmassnahmen können durch provisorische lokale Reparaturen weitere Schäden temporär verhindert werden. Zeithorizont <= 2 Jahre
+	  langfristig,                !! Die Massnahmen können längerfristig geplant werden. Zeithorizont 7-10 Jahre.
+	  mittelfristig,              !! Die Massnahmen sind mittelfristig erforderlich. Zeithorizont 5-7 Jahre.
+	  unbekannt
+	);
+	
+	Beseitigungsart = (  !! in BautenAusserhalbBaugebiet verwendet, Erweiterung GEP-AGIS
+        Ableitung_Verwertung,
+        Klaereinrichtung_Speicherung,
+        keinBedarf,
+        pendent);
+
+    ARANr = 1 .. 999999 [Units.CountedObjects];    !! gemäss VSA
+    Einwohnerdichte = 0 .. 10000 [EWha];           !! [Einwohner / ha]
+    EGW = 0 .. 300000 [Units.CountedObjects];      !! Einwohnergleichwert [EGW]
+    Lichte_Hoehe = 0 .. 99999 [Units.mm];          !! Einheit Milimeter [mm]                                                                  
+    Neigung_Promille = 0 .. 1000;                  !! Einheit Promille [%o]
+        
+       
+	CLASS Organisation =
+	!! Die Struktur der Tabelle folgt dem Modell VSA DSS und beinhaltet auch weitere Elemente zur eindeutigen Identifizierbarkeit der Unternehmer
+	!! Die Daten für diese Tabelle werden kantonsweit durch die AfU gepflegt und allen Stellen zur Verfügung gestellt.
+	!! Die aktuelle Version steht auf der AfU-Homepage zum Download bereit. Änderungen sind an die AfU zu melden.
+	!! Detaillierte Informationen sind im Kapitel 17 Ordner Siedlungsentwässerung zu finden.
+
+	  OBJ_ID : MANDATORY TEXT*20;
+	  UID :  TEXT*16;  !! Unternehmens-Identifikationsnummer gemäss UID-Register des BFS
+	  !! Für Gemeinden, Verbände und Firmen obligatorisch
+	  Bezeichnung : MANDATORY TEXT*80;
+	  !! Amtliche Bezeichnung der Organisation gemäss UID-Register des BFS
+	  Kurzbezeichnung : TEXT*12;   !! Erweiterung gegenüber VSA DSS
+	  !! Zum Beispiel ASTRA für Bundesamt für Strassen, im Falle der Gemeinden wird keine Abkürzung eingetragen.
+	  Letzte_Aenderung : MANDATORY INTERLIS_1_DATE;
+	  Datenbewirtschafter_Kt : MANDATORY TEXT*50;  !! Abteilung der Person, welche die Organisation eingetragen hat
+	  OrganisationTyp : MANDATORY  (
+	    Abwasserverband,
+	    Amt,    !! Abteilungen werden auch als Amt modelliert
+	    Bund,   !! Erweiterung gegenüber VSA DSS
+	    Gemeinde,
+	    Genossenschaft_Korporation,          !! Körperschaft öffentlichen Rechts, falls privaten Rechts, dann als Privat abbilden.
+	    Kanton,
+        andere, !! Reihenfolge andere & privat getausch, damit in Übereinstimmung mit Org-Tabelle, JLü 20170228
+        Privat
+	  );
+	  Bemerkung : TEXT*80;   
+	  UNIQUE OBJ_ID;
+	END Organisation;
+
+    CLASS Metainformation (ABSTRACT) = 
+    OID AS STANDARDOID; 
+    ATTRIBUTE 
+       Bemerkung_GEP : TEXT*80;
+       Letzte_Aenderung_GEP : MANDATORY INTERLIS_1_DATE;
+    END Metainformation;  
+    
+    ASSOCIATION Metainformation_Datenbewirtschafter_GEPAssoc =    !! Assoziation
+      Datenbewirtschafter_GEP -- {1} Organisation;  
+      Metainformation_Datenbewirtschafter_GEPAssocRef -- {0..*} Metainformation; 
+    END Metainformation_Datenbewirtschafter_GEPAssoc; 
+
+    CLASS GEPMassnahme EXTENDS Metainformation = 
+	  Ausdehnung :  Base_LV95.Polyline ;          !! Erweiterung GEP-AGIS
+	  Beschreibung : MANDATORY TEXT*100;               !! Kurzer Massnahmenbeschrieb 
+      Bezeichnung : MANDATORY	 TEXT*20;       !! Identifikationsnummer der Massnahme 
+      Datum_Eingang : MANDATORY INTERLIS_1_DATE;       !! Datum, bei dem die Massnahme in die Massnahmenliste aufgenommen wurde. 
+	  Gesamtkosten :  MANDATORY 0.00 .. 1000000000.00 [Units.CHF];  
+	  Handlungsbedarf :  MANDATORY MTEXT*255;  !!  Kurzbeschreibung des Handlungsbedarfs
+	  Jahr_Umsetzung_effektiv : SIA405_Base_LV95.Jahr;       !! Jahr, in dem die Massnahme effektiv umgesetzt wurde. 
+	  Jahr_Umsetzung_geplant : SIA405_Base_LV95.Jahr;       !! Jahr, bis wann die Massnahme umgesetzt sein soll. 
+      Kategorie : MANDATORY (       !! Massnahmenkategorie, auf Basis Modell VSA, angepasst auf GEP-AGIS 
+		administrative_Massnahme, 
+		andere,
+        Aufhebung,                        !! GEP-AGIS, für Bauwerke exkl. Sonderbauwerk
+		Bachrenaturierung, 
+		Bachsanierung, 
+		Datenmanagement, 
+		Einstellung_anpassen_hydraulisch, !! GEP-AGIS, ohne Sonderbauwerk
+		Fremdwasserreduktion, 
+		GEP_Bearbeitung, 
+		GEP_Vorbereitungsarbeiten, 
+		Kontrolle_und_Ueberwachung, 
+		Leitungsersatz_diverse_Gruende, 
+		Leitungsersatz_hydraulisch, 
+		Leitungsersatz_Zustand,           !! Zu verwenden insbesondere bei Erneuerung
+		Netzerweiterung,                  !! GEP-AGIS, ohne Sonderbauwerk
+        Reinigung,                        
+        Renovierung,                      !! Massnahmen zur Verbesserung der aktuellen Funktionsfähigkeit von Abwasserkanälen unter vollständiger oder teilweiser Einbezug ihrer ursprünglichen Substanz  (SN EN 752). In älteren Normen und Richtlinien wird diese Massnahme mit "Sanierung" bezeichnet.
+        Reparatur,                        !! Massnahmen zur Behebung örtlich begrenzter Schäden (SN EN 752). In älteren Normen und Richtlinien wird diese Massnahme mit "Instandsetzung" bezeichnet.
+		unbekannt, 
+        !! ab hier Erweiterungen GEP-AGIS
+		Funktionsaenderung,   
+        Retention,                        !! Für flächenmässige Anlagen wird die Retention über die Teileinzugsgebiete dokumentiert (Ist- und geplanter Zustand)
+        Sonderbauwerk (
+          Neubau,
+          Aus_Umbau,                      !! Beispielsweise für Einbau Ambhibienausstieg zu verwenden
+          Anpassung_hydraulisch,
+          Rueckbau
+        ),
+        Stoerfallvorsorge,   !! Anpassungen aufgrund Strassenentwässerung, Transportanlagen etc. oder was Schutzzonen betrifft
+        Untersuchung (       !! Basis der Liste ist VSA-KEK 2014
+          andere,
+          Begehung,
+          Dichtheitspruefung,
+          Kanalfernsehen,
+          unbekannt )
+	  ); 
+	  Perimeter: Base_LV95.Surface;  !!  Für Visualisierung und Darstellung des räumlichen Bezugs (OPTIONAL)
+	  PrioritaetAG :   MANDATORY(        !! Zeithorizont für Kanton AG angepasst
+		M0, !! Sofort 
+		M1, !! Kurzfristig erforderlich. Zeithorizont 1 - 5 Jahre.
+		M2, !! Mittelfristig erforderlich. Zeithorizont 5 - 10 Jahre
+		M3,  !! Längerfristig geplant. Zeithorizont 10 - 15 Jahre.
+		unbekannt  !! Massnahme ist nicht terminiert
+	  );
+      Status :  MANDATORY ( 
+		erledigt, 
+		in_Bearbeitung, 
+		pendent, 
+		sistiert, 
+		unbekannt 
+	  ); 
+	  SymbolPos : Base_LV95.LKoord;       !! Für Visualisierung 
+	  Verweis : MTEXT*255;  !!  Verweis auf andere Massnahmen (Bezeichnung)  oder Arbeiten, Hinweis auf Grundlagen, in denen die Massnahmen näher erläutert werden, wie z.B. auf die entsprechenden GEP-Teilprojekte 
+    END GEPMassnahme; 
+ 
+	ASSOCIATION GEPMassnahme_TraegerschaftAssoc =               !! Assoziation
+	  Traegerschaft -- {1} Organisation; 
+	  GEPMassnahme_TraegerschaftAssocRef -- {0..*} GEPMassnahme; 
+	END GEPMassnahme_TraegerschaftAssoc; 
+	
+	ASSOCIATION GEPMassnahme_Verantwortlich_AusloesungAssoc =   !! Assoziation
+	  Verantwortlich_Ausloesung -- {1} Organisation; 
+	  GEPMassnahme_Verantwortlich_AusloesungAssocRef -- {0..*} GEPMassnahme; 
+	END GEPMassnahme_Verantwortlich_AusloesungAssoc; 
+	
+	CONSTRAINTS OF GEPMassnahme =
+	   UNIQUE   
+	      Bezeichnung, Traegerschaft;
+	END;
+	
+    CLASS GEPMassnahme_Text EXTENDS SIA405_Base_LV95.SIA405_TextPos =
+	END GEPMassnahme_Text;
+ 
+    ASSOCIATION GEPMassnahme_TextAssoc =                        !! Komposition
+      GEPMassnahmeRef -<#> {1} GEPMassnahme; 
+      Text -- {0..*} GEPMassnahme_Text; 
+    END GEPMassnahme_TextAssoc; 
+
+
+	!! enthält alle Knotenarten wie Sonderbauwerke, Versickerungsanlagen, Einleitstellen und Normschächte
+	CLASS GEPKnoten EXTENDS Metainformation =
+      ARA_Nr: MANDATORY ARANr;                                  !!  An ARA „Beispiel“ angeschlossen (ARA Nummer des BAFU). Anlagenummer
+	  Baujahr :  SIA405_Base_LV95.Jahr; !! Jahr der Inbetriebssetzung (Schlussabnahme)
+	  BaulicherZustand : Zustandsklassen;             !! Für Knoten oberhalb und unterhalb PAA-Leitungen im GEP zwingend erfassen
+ 	  Bauwerkstatus : MANDATORY Statustyp_Bauwerk;
+	  Bemerkung_WI : TEXT*80;                         !! Bermerkung zum Objekt vom Werkingenieur      
+	  Bezeichnung : MANDATORY TEXT*20;
+      Deckelkote: Base_LV95.Hoehe;               !! (VSA DSS Mini) Sohlenkote wird aus Ein- und Ausläufen abgeleitet
+	  Detailgeometrie : Base_LV95.Surface;       !! Primär für SBW verwenden
+	  Finanzierung : (                                !! Neues Attribut von VSA – Finanzierung gem. GschG Art. 60a
+	    oeffentlich,                                  !! über Abwassergebühren finanziert
+	    privat,                                       !! *nicht* über Abwassergebühren finanziert
+	    unbekannt);                                   
+	  FunktionAG : MANDATORY FunktionBauwerkAG;       !! Funktion des Knotens
+      /** !! Abgeleitetes Attribut - Bildungsregel: Alle Knoten, die mit einer PAA-Leitung verbunden sind (Zufluss oder Abfluss) gehören zum PAA Netz. Das Attribut dient der einfacheren fachlichen Prüfung, weil viele fachliche Regeln abhängig davon sind, ob es sekundäre oder primäre Abwasseranlagen sind.*/
+	  FunktionHierarchisch: MANDATORY (    
+        PAA,                                          !! Primäre Abwasseranlage
+        SAA                                           !! Sekundäre Abwasseranlage
+      );
+	  /** Erweiterung von 96-AG zu AG-64 für die / aus der GEP-Bearbeitung*/
+      IstSchnittstelle :  (       !! Erweiterung GEP-AGIS, für Bauwerke, die im Plan als Schnittstelle z.B. zu anderen GEP dargestellt werden
+        Schnittstelle, 
+        keine_Schnittstelle,
+        unbekannt		
+	  );
+	  Jahr_Zustandserhebung : SIA405_Base_LV95.Jahr;  !! Jahr der letzten Zustandsuntersuchung, wenn baulicher Zustand bekannt, muss auch hier der Wert abgefüllt sein 
+      Lage : MANDATORY Base_LV95.LKoord;
+	  Lagegenauigkeit: (                                   !! Quantifizierung der Genauigkeit der Lage des Deckels (Pickelloch)
+          groesser_50cm,
+          plusminus_10cm,
+          plusminus_3cm,
+          plusminus_50cm,
+          unbekannt
+       );
+	  Letzte_Aenderung_WI : MANDATORY INTERLIS_1_DATE; 
+	  /** Erweiterung von 96-AG zu AG-64 für die / aus der GEP-Bearbeitung*/
+      MaxRueckstauhoehe : Base_LV95.Hoehe ;      !! Erweiterung GEP-AGIS, Resultate aus der hydraulischen (hydrodynamischen) Berechnung	  
+	  Sanierungsbedarf : Dringlichkeitsstufen;        !! Für Knoten oberhalb und unterhalb PAA-Leitungen im GEP zwingend erfassen
+      Sohlenkote: Base_LV95.Hoehe;               !!  Tiefster Punkt des Abwasserbauwerks
+      Zugaenglichkeit: (                              !! Möglichkeit der Zugänglichkeit ins Innere eines Abwasserbauwerks für eine Person (nicht für ein Fahrzeug)
+         ueberdeckt,                                  !! Hier muss man z.B. zuerst graben, bis man  z.B. den Deckel öffnen kann
+         unbekannt,
+         unzugaenglich,
+         zugaenglich                                  !! Zugänglich für eine Person (und nicht unbedingt ein Fahrzeug)
+      );
+	END GEPKnoten;
+
+	ASSOCIATION GEPKnoten_BetreiberAssoc =    !! Assoziation
+	  !! Die für das Kanalnetz zuständige Organisation
+	  Betreiber -- {1} Organisation; !! Rolle1 - Klasse1 / Rôle1 - Classe1
+	  GEPKnoten_BertreiberAssocRef -- {0..*} GEPKnoten; !! Rolle2 - Klasse2 / Rôle2 - Classe2
+	END GEPKnoten_BetreiberAssoc;
+	
+	ASSOCIATION GEPKnoten_EigentuemerAssoc =    !! Assoziation
+	  !! Eigentümer des Schachtes oder Sonderbauwerks
+	  Eigentuemer -- {1} Organisation; !! Rolle1 - Klasse1 / Rôle1 - Classe1
+	  GEPKnoten_EigentuemerAssocRef -- {0..*} GEPKnoten;!! Rolle2 - Klasse2 / Rôle2 - Classe2
+	END GEPKnoten_EigentuemerAssoc;
+	
+	ASSOCIATION GEPKnoten_Datenbewirtschafter_WIAssoc =    !! Assoziation
+	  !! Bezeichnung des Büros, das die Infrastrukturdaten pflegt. 
+	  Datenbewirtschafter_WI -- {1} Organisation; !! Rolle1 - Klasse1 / Rôle1 - Classe1
+	  GEPKnoten_Datenbewirtschafter_WIAssocRef -- {0..*} GEPKnoten;!! Rolle2 - Klasse2 / Rôle2 - Classe2
+	END GEPKnoten_Datenbewirtschafter_WIAssoc;
+	
+	ASSOCIATION GEPKnoten_GEPMassnahmeAssoc =    !! Assoziation 
+	  GEPMassnahmeRef -- {0..1} GEPMassnahme;  !! Rolle1 - Klasse1 / Rôle1 - Classe1
+	  GEPKnoten_GEPMassnahmeAssocRef -- {0..*} GEPKnoten; !! Rolle2 - Klasse2 / Rôle2 - Classe2
+	END GEPKnoten_GEPMassnahmeAssoc; 
+  	
+	CONSTRAINTS OF GEPKnoten =
+	   UNIQUE   
+	      Bezeichnung, Eigentuemer;
+	END;
+	
+	CLASS GEPKnoten_Text EXTENDS SIA405_Base_LV95.SIA405_TextPos = 
+	END GEPKnoten_Text;
+	
+	ASSOCIATION GEPKnoten_TextAssoc =  !! Komposition
+	  GEPKnotenRef -<#> {1} GEPKnoten;
+	  Text -- {0..*} GEPKnoten_Text;
+	END GEPKnoten_TextAssoc;
+
+	/**Verbindung zwischen den GEPKnoten */
+	CLASS GEPHaltung EXTENDS Metainformation =
+	  Baujahr :  SIA405_Base_LV95.Jahr;  !! Jahr der Inbetriebsetzung (Schlussabnahme)
+	  BaulicherZustand : Zustandsklassen;  !! VSA Kennzahl, für PAA-Haltungen im GEP zwingend erfassen
+	  Bauwerkstatus : MANDATORY Statustyp_Bauwerk;
+	  Bemerkung_WI : TEXT*80;              !! Bermerkung zum Objekt vom Werkingenieur
+	  Bezeichnung : MANDATORY TEXT*41;
+	  Finanzierung : (                     !! Neues Attribut von VSA – Finanzierung gem. GSchG Art. 60a
+	    oeffentlich,                       !! über Abwassergebühren finanziert
+	    privat,                            !! *nicht* über Abwassergebühren finanziert
+	    unbekannt);
+	  /**FunktionHierarchisch unterscheidet nach primären und sekundären Abwasseranlagen (PAA/SAA)*/
+	  /**Alle Haltungen, die für die GEP-Bearbeitung relevant sind, müssen als PAA attributiert sein.*/
+	  /**Siehe auch GEP-Erfassungsrichtlinien des VSA.*/
+	  FunktionHierarchisch :   MANDATORY (  
+	    PAA (
+	      andere,                          !! Andere primäre Abwasseranlagen
+		  Arealentwaesserung,              !! Hydraulisch relevante Strassen- und Platzentwässerung, Erweiterung GEP-AGIS
+	      Gewaesser,                       !! Erfassung aus Kanalperspektive (z.B. weil hydraulische Berechnung notwendig)
+	      Hauptsammelkanal,                !! Übergeordneter Sammelkanal. Kann je nach Netzhierarchie vorgenommen werden.
+	      Hauptsammelkanal_regional,       !! Hauptsammelkanal mit regionaler Bedeutung zur Gliederung des Netzes bei Regionalem GEP, z.B. auf regionalem Übersichtsplan, da dies z.T. nicht über die Beziehung Eigentümer gelöst werden kann.
+	      Liegenschaftsentwaesserung,      !! Liegenschaftsentwässerung (hydraulisch relevant). Abgrenzung Liegenschaftsentwässerung von Gebäudeentwässerung gemäss Norm "Planung und Erstellung von Anlagen für die Liegenschaftsentwässerung (SN 592 000)"
+	      Sammelkanal,  	               !! Kanal, der das Abwasser aus Liegenschafts- und Strassenentwässerungen aufnimmt.
+	      Sanierungsleitung,               !! Entwässerungsleitung (hydraulisch relevant) zum abwassertechnischen Anschluss von abgelegenen Liegenschaften an die Kanalisation, bei deren Planung und Erstellung gewisse Vereinfachungen zulässig sind.
+	      Strassenentwaesserung,           !! Entwässerung von Strassen (hydraulisch relevant)
+	      unbekannt
+	    ),
+	      SAA (
+	      andere,                          !! Andere sekundäre Abwasseranlage
+	      Liegenschaftsentwaesserung,      !! Liegenschaftsentwässerung (hydraulisch nicht relevant). Abgrenzung Liegenschaftsentwässerung von Gebäudeentwässerung gemäss Norm "Planung und Erstellung von Anlagen für die Liegenschaftsentwässerung (SN 592 000)"
+	      Sanierungsleitung,               !! Entwässerungsleitung (hydraulisch nicht relevant) zum abwassertechnischen Anschluss von abgelegenen Liegenschaften an die Kanalisation, bei deren Planung und Erstellung gewisse Vereinfachungen zulässig sind.
+	      Strassenentwaesserung,           !! Entwässerung von Strassen (hydraulisch nicht relevant)
+	      unbekannt
+		  )
+	   );
+	   /**Art des Kanals hinsichtlich hydraulischer Ausführung (baulich)*/
+	  FunktionHydraulisch :  MANDATORY (  
+	    andere,
+	    Drainagetransportleitung,          !! Kanal, welcher Wasser aus Drainageleitungen transportiert
+	    Drosselleitung,                    !! Kanal mit vermindertem Querschnitt zur bewussten Begrenzung, resp. Verminderung des Abflusses. Die Funktionsweise basiert auf Abflussverhältnissen unter Druck.
+	    Duekerleitung,                     !! Geschlossenes Leitungssystem zur Unterfahrung eines Hindernisses als Abwasserdruckleitung.
+	    Freispiegelleitung,                !! Die Freispiegelleitung ist eine Rohrleitung, in der das Wasser gemäss dem Gesetz der Schwerkraft von einem höher gelegenen Anfangspunkt zu einem tiefer gelegenen Endpunkt gelangt. (arb)
+	    Pumpendruckleitung,                !! Steigleitungen im Anschluss an ein Förderaggregat
+	    Sickerleitung,                     !! 1. Erdverlegte Leitung zur Sammlung und Ableitung von Hang- und Sickerwasser (SN 592000) 2. Drainageleitung mit undichten Stossfugen, geschlitzten Rohren oder wasserdurchlässigem Rohrmaterial zur Entwässerung des Baugrundes. (arb)
+	    Speicherleitung,                   !! Zur bewussten Rückhaltung von Abwassermengen dimensionierte Leitung (zB. Kt. AG: Fang- oder Speicherkanal)
+	    Spuelleitung,                      !! Leitung mit spezieller Funktion zum Spülen einer Entwässerungsanlage
+	    unbekannt,
+	    Vakuumleitung
+	  );
+      !! Von VSA DSS Mini übernommen
+      Hoehengenauigkeit_nach: (     !! Höhengenauigkeit der Kote beim Leitungsende
+        groesser_6cm,
+        plusminus_1cm,
+        plusminus_3cm,
+        plusminus_6cm,
+        unbekannt
+      );
+      Hoehengenauigkeit_von: (     !! Höhengenauigkeit der Kote beim Leitungsanfang
+        groesser_6cm,
+        plusminus_1cm,
+        plusminus_3cm,
+        plusminus_6cm,
+        unbekannt
+      );
+	  /** Erweiterung von 96-AG zu AG-64 für die / aus der GEP-Bearbeitung*/
+	  /** Resultate aus der hydraulischen Berechnung */
+	  HydraulischeBelastung : 0 .. 1000 [Units.Percent]  ;  
+      /** Erweiterung von 96-AG zu AG-64 für die / aus der GEP-Bearbeitung*/
+	  /** Jahr der letzten Zustandsuntersuchung, wenn baulicher Zustand bekannt, muss auch hier der Wert abgefüllt sein*/
+	  Jahr_Zustandserhebung : SIA405_Base_LV95.Jahr; 
+	  /** Kote in Meter über Meer bei GEPHaltungsbeginn*/
+	  Kote_Beginn :  Base_LV95.Hoehe;
+	  /** Kote in Meter über Meer bei GEPHaltungsende*/
+	  Kote_Ende :  Base_LV95.Hoehe;
+      Letzte_Aenderung_WI : MANDATORY INTERLIS_1_DATE; 
+	  /** Erweiterung von 96-AG zu AG-64 für die / aus der GEP-Bearbeitung*/
+	  /**Max. Innenbreite des Rohrprofils in mm*/
+	  Lichte_Breite_geplant: Lichte_Hoehe;  
+      Lichte_Breite_Ist : Lichte_Hoehe;
+	  /** Erweiterung von 96-AG zu AG-64 für die / aus der GEP-Bearbeitung*/
+	  /** Max. Innenhöhe des Rohrprofils in mm */
+	  Lichte_Hoehe_geplant: Lichte_Hoehe;  
+      Lichte_Hoehe_Ist :  Lichte_Hoehe;
+	  /** effektive Länge der Leitung in Metern */
+	  LaengeEffektiv :  0.00 .. 30000.00 [m];
+	  Material :   (              !! Rohrmaterial, Code für Beschriftung
+	    andere,                            !! A
+	    Asbestzement,                      !! AZ
+	    Beton_Normalbeton,                 !! NB
+	    Beton_Ortsbeton,                   !! OB
+	    Beton_Pressrohrbeton,              !! PRB
+	    Beton_Spezialbeton,                !! SB
+	    Beton_unbekannt,                   !! BU
+	    Faserzement,                       !! FZ
+	    Gebrannte_Steine,                  !! SG
+	    Guss_duktil,                       !! GD
+	    Guss_Grauguss,                     !! GG
+	    Kunststoff_Epoxydharz,             !! EP
+	    Kunststoff_Hartpolyethylen,        !! HPE
+	    Kunststoff_Polyester_GUP,          !! UP
+	    Kunststoff_Polyethylen,            !! PE
+	    Kunststoff_Polypropylen,           !! PP
+	    Kunststoff_Polyvinilchlorid,       !! PVC, ein Polymerisatkunststoff, der hart, weich oder niedrig­molekular eingestellt werden kann. In der Abwassertechnik als Rohstoff für Rohre verwendet.
+	    Kunststoff_unbekannt,              !! KUU
+	    Stahl,                             !! ST
+	    Stahl_rostfrei,                    !! STI
+	    Steinzeug,                         !! STZ
+	    Ton,                               !! T
+	    unbekannt,                         !! U
+	    Zement,                            !! Z
+	    Zementmoertelauskleidung           !! ZM Für Rohre mit Zementmörtelauskleidung diese Kategorie benutzen
+	  );
+	  /** Erweiterung von 96-AG zu AG-64 für die / aus der GEP-Bearbeitung*/
+	  /** Nutzungsart bei geplanten Haltungen oder bei Funktionsänderung, zusätzlich muss Massnahme vorhanden sein.*/
+	  NutzungsartAG_geplant : NutzungstypAG;          
+	  NutzungsartAG_Ist : MANDATORY NutzungstypAG;    !! zulässige Nutzung IST (PAA) bzw. Nutzungsart (SAA) IST  
+	  Profiltyp :   (                        !! Typ des Profils
+	    andere,
+	    Eiprofil,
+	    Kreisprofil,
+	    Maulprofil,
+	    offenes_Profil,
+	    Rechteckprofil,
+	    Spezialprofil,
+	    unbekannt
+	  );      
+	  /** Erweiterung von 96-AG zu AG-64 Version 2016-12-16 */	  
+      Reliner_Art: (            !! Art des Relinings, Attribute zu Reliner aus VSA DSS 2014
+        ganze_Haltung,
+        partiell,
+        unbekannt
+      );
+	  /** Erweiterung von 96-AG zu AG-64 Version 2016-12-16 */	  
+      Reliner_Bautechnik: (     !! Bautechnik für das Relining. Zusätzlich wird der Einbau des Reliners als Erhaltungsereignis abgebildet: Erhaltungsereignis.Art = Reparatur für Partieller_Liner, sonst Renovierung.
+        andere,
+        Close_Fit_Relining,
+        Kurzrohrrelining,
+        Noppenschlauchrelining,
+        Partieller_Liner,
+        Rohrstrangrelining,
+        Schlauchrelining,
+        unbekannt,
+        Wickelrohrrelining
+      );
+	  /** Erweiterung von 96-AG zu AG-64 Version 2016-12-16 */
+      Reliner_Material: (                        !! Material des Reliners
+        andere,
+        Epoxidharz_Glasfaserlaminat,             !! Epoxidharz Glasfaserlaminat
+        Epoxidharz_Kunststofffilz,               !! Epoxidharz Kunststofffilz
+        GUP_Rohr,                                !! Rohr aus glasfaserverstärktem, ungesättigtem Polyester : GUP oder GF-UP
+        HDPE,
+        Isocyanatharze_Glasfaserlaminat,         !! Isocynatharze Glasfaserlaminat
+        Isocyanatharze_Kunststofffilz,           !! Isocyanatharze Kunststofffilz
+        Polyesterharz_Glasfaserlaminat,          !! Polyesterharz Glasfaserlaminat
+        Polyesterharz_Kunststofffilz,            !! Polyesterharz Kunststofffilz
+        Polypropylen,
+        Polyvinilchlorid,
+        Sohle_mit_Schale_aus_Polyesterbeton,     !! Sohle mit Schale aus Polyesterbeton
+        unbekannt,
+        UP_Harz_LED_Synthesefaserliner,          !! Synthesefaserliner mit ungesättigtes Polyesterharz (UP Harz), Härtung mit UV-LED
+        Vinylesterharz_Glasfaserlaminat,         !! Vinylesterharz Glasfaserlaminat
+        Vinylesterharz_Kunststofffilz            !! Vinylesterharz Kunststofffilz
+      );
+	  /** Erweiterung von 96-AG zu AG-64 Version 2016-12-16 */
+      Reliner_Nennweite: Lichte_Hoehe;           !!  Profilhöhe des Inliners (innen). Beim Export in Hydrauliksoftware müsste dieser Wert statt Haltung.Lichte_Hoehe übernommen werden um korrekt zu simulieren.        
+	  Sanierungsbedarf : Dringlichkeitsstufen;   !! Für PAA im GEP zwingend erfassen
+	  /** Verlauf bezeichnet die Leitung, wie sie auf dem Plan dargestellt wird.*/
+	  Verlauf : MANDATORY Base_LV95.Polyline;
+	  WBW_Basisjahr : SIA405_Base_LV95.Jahr;                          !! Basisjahr für die Kalkulation des Wiederbeschaffungswerts
+	  Wiederbeschaffungswert : 0.00 .. 99999999.99 [Units.CHF];  !! VSA Kennzahl. Wiederbeschaffungswert des Bauwerks. Zusätzlich muss auch das Attribut WBW_Basisjahr erfasst werden
+	END GEPHaltung;
+	  
+	ASSOCIATION GEPHaltung_StartKnotenAssoc = !! Assoziation
+	  !! Start- und Endknoten verweisen darauf, aus welchem Knoten das Wasser in die Haltung kommt und in welchen Knoten es weiterfliesst. 
+	  StartKnoten -- {1} GEPKnoten;
+	  GEPHaltung_StartKnotenAssocRef -- {0..*} GEPHaltung;
+	END GEPHaltung_StartKnotenAssoc;
+
+	ASSOCIATION GEPHaltung_EndKnotenAssoc = !! Assoziation
+	  !! Start- und Endknoten verweisen darauf, aus welchem Knoten das Wasser in die Haltung kommt und in welchen Knoten es weiterfliesst. 
+	  EndKnoten -- {1} GEPKnoten;
+	  GEPHaltung_EndKnotenAssocRef -- {0..*} GEPHaltung;
+	END GEPHaltung_EndKnotenAssoc;
+	
+	ASSOCIATION GEPHaltung_BetreiberAssoc = !! Assoziation
+	  !! Die für das Kanalnetz zuständige Organisation
+	  Betreiber -- {1} Organisation;
+	  GEPHaltung_BetreiberRefAssoc -- {0..*} GEPHaltung;
+	END GEPHaltung_BetreiberAssoc;
+	
+	ASSOCIATION GEPHaltung_EigentuemerAssoc = !! Assoziation
+	  !! Eigentümer des Schachtes oder Sonderbauwerks
+	  Eigentuemer -- {1} Organisation;
+	  GEPHaltung_EigentuemerAssocRef -- {0..*} GEPHaltung;
+	END GEPHaltung_EigentuemerAssoc;
+	
+	ASSOCIATION GEPHaltung_Datenbewirtschafter_WIAssoc = !! Assoziation
+	  !! Bezeichnung des Büros, das die Infrastrukturdaten pflegt. 
+	  Datenbewirtschafter_WI -- {1} Organisation;
+	  GEPHaltung_Datenbewirtschafter_WIAssocRef -- {0..*} GEPHaltung;
+	END GEPHaltung_Datenbewirtschafter_WIAssoc;
+
+    ASSOCIATION GEPHaltung_GEPMassnahmeAssoc =   !! Assoziation
+      GEPMassnahmeRef -- {0..1} GEPMassnahme;       !! Bei geplanten Objekten (= von GEP eingeführt) muss die Eigenschaft GEPMassnahmeRef zwingend eingefüllt werden. 
+      GEPHaltung_GEPMassnahmeAssocRef -- {0..*} GEPHaltung; 
+    END GEPHaltung_GEPMassnahmeAssoc; 
+
+	CONSTRAINTS OF GEPHaltung =
+	   UNIQUE   
+	      Bezeichnung, Eigentuemer;
+	END;
+	
+	CLASS GEPHaltung_Text EXTENDS SIA405_Base_LV95.SIA405_TextPos =
+	END GEPHaltung_Text;
+	
+	ASSOCIATION GEPHaltung_TextAssoc = !! Komposition
+	  GEPHaltungRef -<#> {1} GEPHaltung;
+	  Text -- {0..*} GEPHaltung_Text;
+	END GEPHaltung_TextAssoc;
+
+	/** 1. Definiertes Gebiet, welches in einen bestimmten Abwasserknoten oder in eine bestimmte Haltung entwässert (Teileinzugsgebiet) . (dss) 2. Gebiet mit Abfluss zu einer Abwasserleitung, einem Abwasserkanal oder einem Gewässer. (DIN 752)*/
+	CLASS Einzugsgebiet EXTENDS Metainformation = 
+	  Abflussbegrenzung_geplant: 0.0 .. 999.9 [lsha];        !!  Abflussbegrenzung, falls eine entsprechende Auflage aus dem Entwässerungskonzept vorliegt. Dieses Attribut hat Auflagecharakter. Es ist verbindlich für die Beurteilung von Baugesuchen
+	  Abflussbegrenzung_Ist: 0.0 .. 999.9 [lsha];            !!  Abflussbegrenzung, falls eine entsprechende Auflage bereits umgesetzt ist.
+	  Abflussbeiwert_RW_geplant: 0 .. 100 [Units.Percent];   !!  Abflussbeiwert für den Regenabwasseranschluss im Planungszustand
+	  Abflussbeiwert_RW_Ist: 0 .. 100 [Units.Percent];       !!  Abflussbeiwert für den Regenabwasseranschluss im Ist-Zustand
+	  Abflussbeiwert_SW_geplant: 0 .. 100 [Units.Percent];   !!  Abflussbeiwert für den Schmutz- oder Mischabwasseranschluss im Planungszustand
+	  Abflussbeiwert_SW_Ist: 0 .. 100 [Units.Percent];       !!  Abflussbeiwert für den Schmutz- oder Mischabwasseranschluss im Ist-Zustand
+	  Befestigungsgrad_RW_geplant: 0 .. 100 [Units.Percent]; !!  Befestigungsgrad für den Regenabwasseranschluss im Planungszustand
+	  Befestigungsgrad_RW_Ist: 0 .. 100 [Units.Percent];     !!  Befestigungsgrad für den Regenabwasseranschluss im Ist-Zustand
+	  Befestigungsgrad_SW_geplant: 0 .. 100 [Units.Percent]; !!  Befestigungsgrad für den Schmutz- oder Mischabwasseranschluss im Planungszustand
+	  Befestigungsgrad_SW_Ist: 0 .. 100 [Units.Percent];     !!  Befestigungsgrad für den Schmutz- oder Mischabwasseranschluss im Ist-Zustand
+	  Bezeichnung: MANDATORY TEXT*20;
+	  Direkteinleitung_in_Gewaesser_geplant: (               !! Das Regenabwasser wird in Zukunft ganz oder teilweise über eine SAA-Leitung in ein Gewässer eingeleitet
+	    ja,
+	    nein,
+	    unbekannt
+	  );
+	  Direkteinleitung_in_Gewaesser_Ist: MANDATORY (                   !! Das Regenabwasser wird ganz oder teilweise über eine SAA-Leitung in ein Gewässer eingeleitet
+	    ja,
+	    nein,
+	    unbekannt
+	  );
+	  Einwohnerdichte_geplant: Einwohnerdichte;              !!  Dichte der (physischen) Einwohner im Planungszustand
+	  Einwohnerdichte_Ist: Einwohnerdichte;                  !!  Dichte der (physischen) Einwohner im Ist-Zustand
+	  EntwaesserungssystemAG_geplant: (                      !! Entwässerungsart im Planungszustand (nach Umsetzung des Entwässerungskonzepts). Dieses Attribut hat Auflagecharakter. Es ist verbindlich für die Beurteilung von Baugesuchen
+	    Mischsystem,                                                                   !! Das Schmutzabwasser und das nicht versicker- oder direkt ableitbare Regenabwasser sind an das Mischabwassernetz anzuschliessen. Verbindung zu SW/MW-Knoten obligatorisch, Verbindung zu RW-Knoten nicht zulässig.
+	    nicht_angeschlossen,                                                           !! Teileinzugsgebiet, das entwässert wird, aber (auch in Zukunft) nicht an eine PAA angeschlossen ist. Z.B. eine Fläche, die über eine SAA direkt in ein Gewässer entwässert wird, oder eine Fläche mit Versickerung über die Schulter. Keine Verbindung mit dem Kanalnetz zulässig.
+		TeilTrennsystem_mit_Dachwasserversickerung,                                    !! Entspricht beim VSA dem Wert "ModifiziertesSystem": Schmutzabwasser und verschmutztes Regenabwasser sind an das Mischabwassernetz anzuschliessen; nicht verschmutztes Regenabwasser, das nicht versickert werden kann,  an das Regenabwassernetz. Verbindung zu SW/MW-Knoten obligatorisch, Verbindung zu RW-Knoten obligatorisch.
+	    TeilTrennsystem_mit_Dachwasserableitung_in_Gewaesser,                          !! Entspricht beim VSA dem Wert "ModifiziertesSystem": Schmutzabwasser und verschmutztes Regenabwasser sind an das Mischabwassernetz anzuschliessen; nicht verschmutztes Regenabwasser, das nicht versickert werden kann,  wird in den Vorfluter eingeleitet. Verbindung zu SW/MW-Knoten obligatorisch, Verbindung zu RW-Knoten obligatorisch.
+	    TeilTrennsystem_mit_Dachwasserversickerung_oder_Ableitung_in_Gewaesser,        !! Entspricht beim VSA dem Wert "ModifiziertesSystem": Schmutzabwasser und verschmutztes Regenabwasser sind an das Mischabwassernetz anzuschliessen; nicht verschmutztes Regenabwasser, das nicht versickert werden kann,  an das Regenabwassernetz oder in den Vorfluter. Verbindung zu SW/MW-Knoten obligatorisch, Verbindung zu RW-Knoten obligatorisch. 
+	    Trennsystem,                                                                   !! Entwässerungssystem, üblicherweise bestehend aus zwei Leitungs-/Kanalsystemen für die getrennte Ableitung von Schmutz- und Regenabwasser. Das Schmutzabwasser ist an das Schmutzabwassernetz anzuschliessen, das Regenabwasser an das Regenabwassernetz. Mindestens eine Verbindung zum SW/MW-Knoten oder zum RW-Knoten ist obligatorisch. AG: Nur ausserhalb Baugebiet 
+	    unbekannt                                                                      !! Dieser Wert ist nur bei einer noch nicht abgeschlossenen GEP-Bearbeitung zulässig. Keine Regeln bezüglich Verbindung zum Kanalnetz.
+	  );
+	  EntwaesserungssystemAG_Ist:  MANDATORY ( !! Effektive Entwässerungsart im Ist-Zustand
+	  	Mischsystem,  
+	    nicht_angeschlossen,                                                           
+        nicht_entwaessert,   !! Entwässerungstechnisch (noch) nicht erschlossene Fläche innerhalb des öffentlichen Kanalisationsbereichs. Z.B. noch nicht überbaute Parzelle innerhalb der Bauzone. Keine Verbindung mit dem Kanalnetz zulässig.
+		TeilTrennsystem_mit_Dachwasserversickerung,                                    
+	    TeilTrennsystem_mit_Dachwasserableitung_in_Gewaesser,                          
+	    TeilTrennsystem_mit_Dachwasserversickerung_oder_Ableitung_in_Gewaesser,         
+	    Trennsystem,                                                                                                                               
+	    unbekannt                                                                      
+	  );
+	  Flaeche: MANDATORY 0.00 .. 100000.00 [Units.ha];  !!  Redundantes Attribut Fläche, welches die aus dem Perimeter errechnete Fläche [ha] enthält
+	  !! !! Erweiterung GEP-AGIS gegenüber VSA:
+	  Fremdwasseranfall_geplant: 0.000 .. 100000.000 [SIA405_Base_LV95.ls];  !!  Mittlerer Fremdwasseranfall, der im Planungszustand in die Schmutz- oder Mischabwasserkanalisation eingeleitet wird.
+	  Fremdwasseranfall_Ist:  0.000 .. 100000.000 [SIA405_Base_LV95.ls];  !!  Mittlerer Fremdwasseranfall, der im Ist-Zustand in die Schmutz- oder Mischabwasserkanalisation eingeleitet wird
+	  Perimeter: MANDATORY Base_LV95.Surface;  !!  Begrenzungspunkte des Teileinzugsgebiets
+	  Perimetertyp :   (        !! Erweiterung GEP-AGIS gegenüber VSA
+        Berechnungspunkt,    !! Auf Stufe Kontrollschacht
+        Sonderbauwerk        !! Auf Stufe Sonderbauwerk
+      );
+
+	  Retention_geplant: (     !! Das Regen- oder Mischabwasser wird in Zukunft über Rückhalteeinrichtungen verzögert ins Kanalnetz eingeleitet.
+	    ja,
+	    nein,
+	    unbekannt
+	  );  
+	  Retention_Ist: MANDATORY (     !! Das Regen- oder Mischabwasser wird über Rückhalteeinrichtungen verzögert ins Kanalnetz eingeleitet.
+	    ja,
+	    nein,
+	    unbekannt
+	  );
+	  Schmutzabwasseranfall_geplant: 0.000 .. 100000.000 [SIA405_Base_LV95.ls];  !!  Mittlerer Schmutzabwasseranfall, der im Planungszustand in die Schmutz- oder Mischabwasserkanalisation eingeleitet wird
+	  Schmutzabwasseranfall_Ist: 0.000 .. 100000.000 [SIA405_Base_LV95.ls];  !!  Mittlerer Schmutzabwasseranfall, der im Ist-Zustand in die Schmutz- oder Mischabwasserkanalisation eingeleitet wird
+	  Versickerung_geplant: (     !! Das Regenabwasser wird in Zukunft ganz oder teilweise einer Versickerungsanlage zugeführt.
+	    ja,
+	    nein,
+	    unbekannt
+	  );
+	  Versickerung_Ist: MANDATORY (     !! Das Regenabwasser wird ganz oder teilweise einer Versickerungsanlage zugeführt.
+	    ja,
+	    nein,
+	    unbekannt
+	  );
+	END Einzugsgebiet;
+
+	ASSOCIATION Einzugsgebiet_GEPKnoten_RW_IstAssoc =    !! Assoziation
+	  GEPKnoten_RW_IstRef  -- {0..1} GEPKnoten; !! Rolle1 - Klasse1 / Rôle1 - Classe1
+	  Einzugsgebiet_GEPKnoten_RW_IstAssocRef -- {0..*} Einzugsgebiet; !! Rolle2 - Klasse2 / Rôle2 - Classe2
+	END Einzugsgebiet_GEPKnoten_RW_IstAssoc;
+	
+	ASSOCIATION Einzugsgebiet_GEPKnoten_RW_geplantAssoc =    !! Assoziation
+	  GEPKnoten_RW_geplantRef  -- {0..1} GEPKnoten; !! Rolle1 - Klasse1 / Rôle1 - Classe1
+	  Einzugsgebiet_GEPKnoten_RW_geplantAssocRef -- {0..*} Einzugsgebiet; !! Rolle2 - Klasse2 / Rôle2 - Classe2
+	END Einzugsgebiet_GEPKnoten_RW_geplantAssoc;
+	
+	ASSOCIATION Einzugsgebiet_GEPKnoten_SW_geplantAssoc =    !! Assoziation
+	  GEPKnoten_SW_geplantRef  -- {0..1} GEPKnoten; !! Rolle1 - Klasse1 / Rôle1 - Classe1
+	  Einzugsgebiet_GEPKnoten_SW_geplantAssocRef -- {0..*} Einzugsgebiet; !! Rolle2 - Klasse2 / Rôle2 - Classe2
+	END Einzugsgebiet_GEPKnoten_SW_geplantAssoc;
+	
+	ASSOCIATION Einzugsgebiet_GEPKnoten_SW_IstAssoc =    !! Assoziation
+	  GEPKnoten_SW_IstRef  -- {0..1} GEPKnoten; !! Rolle1 - Klasse1 / Rôle1 - Classe1
+	  Einzugsgebiet_GEPKnoten_SW_IstAssocRef -- {0..*} Einzugsgebiet; !! Rolle2 - Klasse2 / Rôle2 - Classe2
+	END Einzugsgebiet_GEPKnoten_SW_IstAssoc;
+	
+	CLASS Einzugsgebiet_Text EXTENDS SIA405_Base_LV95.SIA405_TextPos =
+	END Einzugsgebiet_Text;
+
+	ASSOCIATION Einzugsgebiet_TextAssoc =   !! Komposition
+	  EinzugsgebietRef -<#> {1} Einzugsgebiet;
+	  Text -- {0 .. *} Einzugsgebiet_Text;
+	END Einzugsgebiet_TextAssoc; 
+
+    /** Topologische Verbindung von zwei Knoten zur Abbildung von Wehren und Pumpen*/
+	CLASS Ueberlauf_Foerderaggregat EXTENDS Metainformation =  
+    ATTRIBUTE
+        Art: (     !! Art des Überlaufs bzw. Förderaggregats
+          Foerderaggregat,
+          Leapingwehr,
+          Streichwehr
+        );
+        Bezeichnung: MANDATORY TEXT*20;
+    END Ueberlauf_Foerderaggregat;
+    
+    ASSOCIATION Ueberlauf_Foerderaggregat_KnotenAssoc =    !! Assoziation
+      KnotenRef  -- {1} GEPKnoten; !! Rolle1 - Klasse1 / Rôle1 - Classe1
+      Ueberlauf_Foerderaggregat_KnotenAssocRef -- {0..*} Ueberlauf_Foerderaggregat; !! Rolle2 - Klasse2 / Rôle2 - Classe2
+    END Ueberlauf_Foerderaggregat_KnotenAssoc;
+    
+    ASSOCIATION Ueberlauf_Foerderaggregat_Knoten_nachAssoc =    !! Assoziation
+      Knoten_nachRef  -- {0..1} GEPKnoten; !! Rolle1 - Klasse1 / Rôle1 - Classe1
+      Ueberlauf_Foerderaggregat_Knoten_nachAssocRef -- {0..*} Ueberlauf_Foerderaggregat; !! Rolle2 - Klasse2 / Rôle2 - Classe2
+    END Ueberlauf_Foerderaggregat_Knoten_nachAssoc;
+
+	  	
+	CONSTRAINTS OF Ueberlauf_Foerderaggregat =
+	   UNIQUE   
+	      Bezeichnung, KnotenRef;
+	END;
+	
+    CLASS BautenAusserhalbBaugebiet EXTENDS Metainformation = 
+      AnzStaendigeEinwohner : MANDATORY 0 .. 1000 [Units.CountedObjects]; 
+      Arealnutzung :  MANDATORY (       !! Art der Nutzung, Achtung: entspricht der Nutzungsart der Sanierungs-Lokalität und nicht der der Leitungen 
+        Landwirtschaftsgebiet, 
+        Wohnhaus, 
+        Gewerbegebiet, 
+        Ferienhaus, 
+        andere 
+      );
+	  /**
+	  Bei Ableitung / Verwertung bzw. Klärung/Speicherung muss Beseitung in Bemerkung präzisiert werden
+	  */
+	  Beseitigung_haeusliches_Abwasser : MANDATORY Beseitigungsart; 
+	  Beseitigung_gewerbliches_Abwasser : MANDATORY Beseitigungsart ; !! z.B: Milchumschlag, Restaurant, Garage
+	  Beseitigung_Platzentwaesserung : MANDATORY Beseitigungsart ; 
+	  Beseitigung_Dachentwaesserung : MANDATORY Beseitigungsart ; 
+	  Bezeichnung: MANDATORY TEXT*20;
+	  EigentuemerAdresse : MANDATORY  MTEXT*80; 
+	  EigentuemerName :  MANDATORY TEXT*40; 
+      Einwohnergleichwert : MANDATORY EGW; 
+      Lage : MANDATORY Base_LV95.LKoord; 
+      Nummer : MANDATORY 1 .. 100000; !! Fortlaufende Nummerierung für den Plan 
+	  Sanierungsbedarf : MANDATORY (       !! Sanierungsbedarf der Lokalität 
+        Ja, 
+        Nein 
+      ); 
+      Sanierungsdatum : INTERLIS.INTERLIS_1_DATE; 
+      Sanierungskonzept : MTEXT*255; 
+      UNIQUE 
+	   Bezeichnung, Nummer; 
+    END BautenAusserhalbBaugebiet; 
+
+    CLASS BautenAusserhalbBaugebiet_Text EXTENDS SIA405_Base_LV95.SIA405_TextPos =
+	END BautenAusserhalbBaugebiet_Text;
+ 
+    ASSOCIATION BautenAusserhalbBaugebiet_TextAssoc = !! Komposition
+      BautenAusserhalbBaugebietRef -<#> {1} BautenAusserhalbBaugebiet; 
+      Text -- {0..*} BautenAusserhalbBaugebiet_Text; 
+    END BautenAusserhalbBaugebiet_TextAssoc; 
+
+	CLASS VersickerungsbereichAG EXTENDS Metainformation = 
+	  Bezeichnung : TEXT*20;     !! Attribut aus VSA-Modell, wird nicht genutzt
+	  Durchlaessigkeit: TEXT*50; !! Erweiterung GEP-AGIS, Durchlässigkeit der Deckschichten
+	  Einschraenkung: TEXT*100;  !! Erweiterung GEP-AGIS, Gründe für eingeschr. Anlagewahl
+	  Maechtigkeit: TEXT*50;     !! Erweiterung GEP-AGIS, Mächtigkeit der Deckschichten
+	  Perimeter : MANDATORY Base_LV95.Surface; 
+	  Q_Check: TEXT*50;          !! Erweiterung GEP-AGIS, Informationen zur Datenqualität
+	  VersickerungsmoeglichkeitAG : MANDATORY ( !! Basiert auf VSA-Modell, wird im Kt. AG nach Wahlmöglichkeit für die Versickerungsanlage präzisiert
+		gut(       !! Entspricht VSA-Wert "gut". Erweiterung GEP-AGIS nach Wahlmöglichkeit für die Versickerungsanlage aufgeteilt. 
+		  Anlagenwahl_nicht_eingeschraenkt, 
+		  Anlagenwahl_eingeschraenkt 
+		), 
+		mittel(       !! Entspricht VSA-Wert "maessig". Erweiterung GEP-AGIS nach Wahlmöglichkeit für die Versickerungsanlage aufgeteilt. 
+		  Anlagenwahl_nicht_eingeschraenkt, 
+		  Anlagenwahl_eingeschraenkt 
+		),  
+		schlecht,        !! Analog VSA
+		keine,           !! Analog VSA
+		unbekannt, 
+		unzulaessig       !! Bei Auffüllungen ohne Eintrag im KBS verwenden, Bemerkung für Details verwenden  
+	  ); 
+	END VersickerungsbereichAG; 
+
+	/** 1. Definiertes Gebiet, aus welchem Wasser in das Sonderbauwerk fliesst, aggregiert aus den Werten der Teileinzugsgebieten.*/
+    /** Daten dienen der Verbesserung der Daten in der Anwendung Sonderbauwerken*/
+    /** Für alle Regenwasserbehandlungsanlagen (RB) und Regenüberläufe (RÜ) zu erfassen.*/	
+	CLASS SBW_Einzugsgebiet EXTENDS Metainformation = 
+	  Bezeichnung: MANDATORY TEXT*20;
+      Einwohner_geplant: EGW; !! 0 .. 300000 [Units.CountedObjects];
+      Einwohner_Ist: EGW;
+	  Flaeche_geplant: 0.00 .. 100000.00 [Units.ha];  !!  Redundantes Attribut Fläche, welches die aus dem Perimeter errechnete Fläche [ha] enthält
+	  Flaeche_Ist: MANDATORY 0.00 .. 100000.00 [Units.ha]; 
+	  Flaeche_befestigt_geplant: 0.00 .. 100000.00 [Units.ha];
+	  Flaeche_befestigt_Ist: 0.00 .. 100000.00 [Units.ha];
+      Flaeche_reduziert_geplant: 0.00 .. 100000.00 [Units.ha];
+	  Flaeche_reduziert_Ist: 0.00 .. 100000.00 [Units.ha];
+	  Fremdwasseranfall_geplant: 0.000 .. 100000.000 [SIA405_Base_LV95.ls];  !!  Mittlerer Fremdwasseranfall, der im Planungszustand in die Schmutz- oder Mischabwasserkanalisation eingeleitet wird.
+	  /*
+	  Falls unbekannt -1 einsetzen
+	  */
+	  Fremdwasseranfall_Ist: MANDATORY -1.000 .. 100000.000 [SIA405_Base_LV95.ls];  !!  Mittlerer Fremdwasseranfall, der im Ist-Zustand in die Schmutz- oder Mischabwasserkanalisation eingeleitet wird
+	  Perimeter_Ist: MANDATORY Base_LV95.Surface;  !!  Begrenzungspunkte des Teileinzugsgebiets, die Flächen RÜ-RB dürfen sich überlappen, RB-RB nicht.
+	  Schmutzabwasseranfall_geplant: 0.000 .. 100000.000 [SIA405_Base_LV95.ls];  !!  Mittlerer Schmutzabwasseranfall, der im Planungszustand in die Schmutz- oder Mischabwasserkanalisation eingeleitet wird.
+	  Schmutzabwasseranfall_Ist: 0.000 .. 100000.000 [SIA405_Base_LV95.ls];  !!  Mittlerer Schmutzabwasseranfall, der im Ist-Zustand in die Schmutz- oder Mischabwasserkanalisation eingeleitet wird
+	END SBW_Einzugsgebiet;
+    
+	ASSOCIATION SBW_Einzugsgebiet_GEPKnoten_SBWAssoc =    !! Assoziation
+	  Sonderbauwerk_Ref  -- {0..1} GEPKnoten; !! Rolle1 - Klasse1 / Rôle1 - Classe1
+	  Einzugsgebiet_GEPKnoten_SBWAssocRef -- {0..*} SBW_Einzugsgebiet; !! Rolle2 - Klasse2 / Rôle2 - Classe2
+	END SBW_Einzugsgebiet_GEPKnoten_SBWAssoc;
+	
+	ASSOCIATION SBW_Einzugsgebiet_GEPKnoten_EinleitungAssoc =    !! Assoziation
+	  EinleitstelleRef  -- {0..1} GEPKnoten; !! Rolle1 - Klasse1 / Rôle1 - Classe1
+	  Einzugsgebiet_GEPKnoten_EinleitungAssocRef -- {0..*} SBW_Einzugsgebiet; !! Rolle2 - Klasse2 / Rôle2 - Classe2
+	END SBW_Einzugsgebiet_GEPKnoten_EinleitungAssoc;
+	
+    END GEP_AGIS;
+
+END Genereller_Entwaesserungsplan_AG.
+
