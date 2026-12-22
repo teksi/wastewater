@@ -43,9 +43,12 @@ def vw_tww_catchment_area(connection: psycopg.Connection, extra_definition: dict
         , ca.seal_factor_rw_current * ca.surface_area /100 AS _f_sealed_rw_current
         , ca.seal_factor_ww_planned * ca.surface_area /100 AS _f_sealed_ww_planned
         , ca.seal_factor_rw_planned * ca.surface_area /100 AS _f_sealed_rw_planned
+        , dsc.value_de = dsp.value_de as _drainage_system_unchanged
 
         {extra_cols}
         FROM tww_od.catchment_area ca
+        LEFT JOIN tww_vl.catchment_area_drainage_system_current dsc on dsc.code = ca.drainage_system_current
+        LEFT JOIN tww_vl.catchment_area_drainage_system_planned dsp on dsp.code = ca.drainage_system_planned
         {extra_joins};
 
     """.format(
