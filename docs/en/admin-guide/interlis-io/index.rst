@@ -1,3 +1,5 @@
+.. _interlis-io:
+
 INTERLIS Data exchange
 ======================
 
