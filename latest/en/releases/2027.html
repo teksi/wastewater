@@ -62,8 +62,8 @@
 <li class="toctree-l2"><a class="reference internal" href="2026.html">2026.1.1 Bugfix Release</a></li>
 <li class="toctree-l2"><a class="reference internal" href="2026.html#minor-release">2026.1.0 Minor Release</a></li>
 <li class="toctree-l2"><a class="reference internal" href="2026.html#major-release">2026.0.1 Major Release</a></li>
-<li class="toctree-l2"><a class="reference internal" href="2025.html">2025.0.2</a></li>
-<li class="toctree-l2"><a class="reference internal" href="2024.html">2024.0.5</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2025.html">2025.0.2 Major Release</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2024.html">2024.0.5 Major Release</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../extensions-guide/index.html">Official TWW extensions</a></li>
@@ -126,6 +126,7 @@ Please report any issues you encounter to the TEKSI development team.</p>
 <li><p>Add Docs on how to translate an xtf from french to german</p></li>
 <li><p>Reorder release years in documentation</p></li>
 <li><p>Update 2026.x release notes</p></li>
+<li><p>add-sphinx_design</p></li>
 </ul>
 </section>
 <section id="extension-improvements">
@@ -159,6 +160,8 @@ Please report any issues you encounter to the TEKSI development team.</p>
 <li><p>Don’t run auto labeller on PR from distant repositories</p></li>
 <li><p>Switch to QGIS 4.4 Resolute</p></li>
 <li><p>Improved Trigger translation with QGIS 4</p></li>
+<li><p>Improve CI reliability and test coverage</p></li>
+<li><p>Add more items to the testbook</p></li>
 </ul>
 </section>
 <section id="bug-fixes-and-performance-improvements">
@@ -183,7 +186,14 @@ Please report any issues you encounter to the TEKSI development team.</p>
 <li><p>Fix SWMM hydraulic load results import</p></li>
 <li><p>Fix direct catchment area totals in aggregated</p></li>
 <li><p>Fix INTERLIS export: write labels for SIA405 / DSS / KEK</p></li>
-<li><p>Add self._check_layers_in_edit_mode to enable / disable symbology_trigger &amp; refresh materialized views</p></li>
+<li><dl class="simple">
+<dt>Add self._check_layers_in_edit_mode to enable / disable symbology_trigger &amp; refresh materialized views</dt><dd><ul>
+<li><p>Fix selection extender activation for an already open project</p></li>
+<li><p>Fix typo in wastewater processing provider name</p></li>
+</ul>
+</dd>
+</dl>
+</li>
 </ul>
 </div>
 </details><p>For more details see
