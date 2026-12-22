@@ -176,7 +176,8 @@ CREATE MATERIALIZED VIEW tww_app.mvw_catchment_area_totals
  AS
  SELECT cat.obj_id as _obj_id, -- underscore necessary for pirogue
     lc.obj_id as fk_log_card,
-    ca_agg.perimeter_geometry
+    ca_agg.perimeter_geometry,
+	ca_agg_plan.perimeter_geometry as perimeter_geometry_planned
    FROM tww_od.catchment_area_totals cat
      LEFT JOIN tww_od.hydraulic_char_data hc_c ON hc_c.obj_id::text = cat.fk_hydraulic_char_data::text AND hc_c.status = 6372
      LEFT JOIN tww_od.wastewater_node wn ON hc_c.fk_wastewater_node::text = wn.obj_id::text
@@ -202,6 +203,27 @@ CREATE MATERIALIZED VIEW tww_app.mvw_catchment_area_totals
             st_unaryunion(st_collect(collector.geom)) AS perimeter_geometry
            FROM collector
           GROUP BY collector.obj_id) ca_agg ON ca_agg.obj_id::text = lc.obj_id::text
+     LEFT JOIN ( WITH ca AS (
+                 SELECT catchment_area.fk_special_building_ww_planned AS fk_log_card,
+                    catchment_area.perimeter_geometry AS geom
+                   FROM tww_od.catchment_area
+                  WHERE catchment_area.fk_special_building_ww_planned IS NOT NULL
+                UNION
+                 SELECT catchment_area.fk_special_building_rw_planned AS fk_log_card,
+                    catchment_area.perimeter_geometry AS geom
+                   FROM tww_od.catchment_area
+                  WHERE catchment_area.fk_special_building_rw_planned IS NOT NULL
+                ), collector AS (
+                 SELECT COALESCE(main_lc.obj_id, lc_1.obj_id) AS obj_id,
+                    ca.geom
+                   FROM ca
+                     LEFT JOIN tww_od.log_card lc_1 ON ca.fk_log_card::text = lc_1.obj_id::text
+                     LEFT JOIN tww_od.log_card main_lc ON main_lc.obj_id::text = lc_1.fk_main_structure::text
+                )
+         SELECT collector.obj_id,
+            st_unaryunion(st_collect(collector.geom)) AS perimeter_geometry
+           FROM collector
+          GROUP BY collector.obj_id) ca_agg_plan ON ca_agg_plan.obj_id::text = lc.obj_id::text
 WITH DATA;
 
 """
