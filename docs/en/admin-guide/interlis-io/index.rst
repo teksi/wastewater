@@ -1,3 +1,5 @@
+.. _interlis-io:
+
 INTERLIS Data exchange
 ======================
 
@@ -421,18 +423,19 @@ Quality control with VSA online checker (Fachprüfung mit VSA Checker (online))
 
 `Information about access and licensing you can get here <https://vsa.ch/Mediathek/gep-datachecker-jahresgebuehr/?media_filter_two=lizenzen-software>`_
 
+
 Translating an INTERLIS transfer file into another language
 ================================================================
 
 Motivation
-----------
+^^^^^^^^^^
 
 So far, TEKSI Wastewater only is able to import INTERLIS data in german. For any non-german speaking user, this means that any incoming INTERLIS delivery has to be translated into german before starting the import.
 
 The following description relies heavily on `sjib's blog post in 2022  <https://www.sjib.ch/wie-uebersetze-ich-eine-interlis-transferdatei-in-eine-andere-sprache/>`_, where the process was described in German:
 
 Step by step
-------------
+^^^^^^^^^^^^
 
 Download and install a `current ili2pg version <https://www.interlis.ch/downloads/ili2db>`_, version 4.9.0 or newer. The following example uses a small Windows batch file. Its header defines the database, password, PostgreSQL installation path, local INTERLIS model directory, port, host, and user:
 
@@ -457,7 +460,7 @@ Download and install a `current ili2pg version <https://www.interlis.ch/download
 The following sections describe the required steps.
 
 1. Create the empty schema
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+--------------------------
 
 This example uses ``SDEE_2020_1_LV95`` and its corresponding French model, ``DSS_2020_1_LV95``.
 
@@ -469,7 +472,7 @@ Normally, only one model version is passed to the ``–models`` parameter. For a
 
 
 2. Import the French transfer dataset into the schema
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-----------------------------------------------------
 
 .. code-block:: batch
 
@@ -478,7 +481,7 @@ Normally, only one model version is passed to the ``–models`` parameter. For a
 The data is now stored in French in the PostgreSQL schema.
 
 3. Export the data and translate it into German
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+-----------------------------------------------
 
 The target language is selected with the following parameters: ``--export ––models DSS_2020_1_LV95 ––exportModels DSS_2020_1_LV95``.
 The basket name can be found in the original transfer dataset.
