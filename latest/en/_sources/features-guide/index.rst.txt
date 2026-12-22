@@ -1,3 +1,5 @@
+.. _features-guide:
+
 TEKSI wastewater (TWW)
 ============================================
 

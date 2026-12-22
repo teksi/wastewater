@@ -145,7 +145,7 @@
 <ul class="simple">
 <li><p>La fonction accrochage « snapping » sur les nœuds d’eaux usées et sur les tronçons de réseaux reste activée, même si dans l’interface QGIS « Activer la capture » est désactivée.</p></li>
 <li><p>Privilégier l’accrochage aux noeuds à l’accrochage aux conduites.</p></li>
-<li><p>Lorsque le nouveau tronçon s’accroche « snap », les obj_id_links sont automatiquement renseignés dans les champs <a href="#id1"><span class="problematic" id="id2">fk_</span></a> des points du tronçon.</p></li>
+<li><p>When the new reach snaps, then the obj_id_links are automatically entered in the <cite>fk_fields</cite> of the reach points.</p></li>
 <li><p>Lorsque le nouveau tronçon s’accroche (snap), l’identifiant est dérivé des regards amont et aval. S’il ne s’accroche pas, l’obj_id du point de tronçon est utilisé. Notez que cela nécessite une modification manuelle de l’identifiant dans les cas de tronçons parallèles (même regard amont et aval).</p></li>
 <li><p>The <strong>Reuse last entered value</strong> - option of QGIS does not work in this view. But the standard-fields on the general-tab (and only those fields) do reuse the last entered value.</p></li>
 </ul>
@@ -166,7 +166,7 @@
 <li><p>Activer l’accrochage si nécessaire</p></li>
 <li><p>Choisir l’outil ajout d’entité</p></li>
 </ul>
-<p>Il est également possible d’utiliser les outils standards de QGIS avec les deux couches principales vw_tww_wastewater_structure et vw_tww_reach. Toutefois, aucune valeur ne sera renseignée automatiquement dans les champs <a href="#id3"><span class="problematic" id="id4">fk_</span></a> des points de tronçon et aucun accrochage préférentiel aux nœuds de wastewater ne sera appliqué.</p>
+<p>It is also possible to use the standard QGIS tools with the two vw_tww-main layers. But there will be no automatic value in the <cite>fk-fields</cite> of the reach-points and no preferred snapping to wastewater nodes.</p>
 </section>
 </section>
 

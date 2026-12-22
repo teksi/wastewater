@@ -40,7 +40,7 @@ When adding new **reach**, the wizard has some additional functionality:
 
 * Snapping on wastewater nodes and other reaches is on, even if QGIS **Enable Snapping** is off.
 * Snapping on nodes is always preferred to snapping on reaches.
-* When the new reach snaps, then the obj_id_links are automatically entered in the fk_fields of the reach points.
+* When the new reach snaps, then the obj_id_links are automatically entered in the `fk_fields` of the reach points.
 * When the new reach snaps, the identifier is derived from start and end wastewater nodes. If it does not snap, the obj_id of the reach point is used. Note that this requires manual editing of the identifier in cases with parallel reaches (same start and end node).
 * The **Reuse last entered value** - option of QGIS does not work in this view. But the standard-fields on the general-tab (and only those fields) do reuse the last entered value.
 
@@ -63,4 +63,4 @@ To digitize in other layers than vw_tww_wastewater_structure or vw_tww_reach, yo
 * Enable snapping if necessary
 * Choose the add feature tool
 
-It is also possible to use the standard QGIS tools with the two vw_tww-main layers. But there will be no automatic value in the fk-fields of the reach-points and no preferred snapping to wastewater nodes.
+It is also possible to use the standard QGIS tools with the two vw_tww-main layers. But there will be no automatic value in the `fk-fields` of the reach-points and no preferred snapping to wastewater nodes.

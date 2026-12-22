@@ -1,4 +1,4 @@
-.. _extension_guide:
+.. _extensions_guide:
 
 Official TWW extensions
 ==============================

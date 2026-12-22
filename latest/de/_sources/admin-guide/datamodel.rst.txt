@@ -1,4 +1,4 @@
-.. datamodel:
+.. _datamodel:
 
 Datamodel
 =========
