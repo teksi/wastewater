@@ -32,6 +32,7 @@ Documentation
 - Add Docs on how to translate an xtf from french to german
 - Reorder release years in documentation
 - Update 2026.x release notes
+- add-sphinx_design
 
 
 Extension improvements
@@ -66,6 +67,8 @@ CI improvements
 - Don't run auto labeller on PR from distant repositories
 - Switch to QGIS 4.4 Resolute
 - Improved Trigger translation with QGIS 4
+- Improve CI reliability and test coverage
+- Add more items to the testbook
 
 
 Bug fixes and performance improvements
@@ -91,6 +94,8 @@ Bug fixes and performance improvements
     - Fix direct catchment area totals in aggregated
     - Fix INTERLIS export: write labels for SIA405 / DSS / KEK
     - Add self._check_layers_in_edit_mode to enable / disable symbology_trigger & refresh materialized views
+	- Fix selection extender activation for an already open project
+	- Fix typo in wastewater processing provider name
 
 
 For more details see

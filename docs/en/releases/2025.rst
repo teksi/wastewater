@@ -1,7 +1,7 @@
 .. _2025:
 
-2025.0.2
-===============
+2025.0.2 Major Release
+=========================
 
   .. figure:: images/tww_2025_0_2.jpg
 
@@ -100,11 +100,12 @@ Migration from 2024.X to 2025.X
 Bug fixes and performance improvements
 -----------------------------------------
 
- - Various bug fixes for SWMM export
- - Improved tests
- - Improved hints for classes, attributes and values
+
+.. dropdown:: Check the details
+
+    - Various bug fixes for SWMM export
+    - Improved tests
+    - Improved hints for classes, attributes and values
 
 
-Resources
-----------------
- - Release page: https://github.com/teksi/wastewater/releases/tag/2025.0.2
+For more details see https://github.com/teksi/wastewater/releases/tag/2025.0.2
