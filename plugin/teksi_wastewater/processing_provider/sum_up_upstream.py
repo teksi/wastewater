@@ -135,7 +135,7 @@ class SumUpUpstreamAlgorithm(TwwAlgorithm):
             QgsProcessingParameterVectorLayer(
                 self.REACH_LAYER,
                 description=description,
-                types=[QgsProcessing.TypeVectorLine],
+                types=[QgsProcessing.SourceType.TypeVectorLine],
                 defaultValue="vw_tww_reach",
             )
         )
@@ -144,7 +144,7 @@ class SumUpUpstreamAlgorithm(TwwAlgorithm):
             QgsProcessingParameterVectorLayer(
                 self.WASTEWATER_NODE_LAYER,
                 description=description,
-                types=[QgsProcessing.TypeVector],
+                types=[QgsProcessing.SourceType.TypeVector],
                 defaultValue="vw_tww_wastewater_node",
             )
         )
@@ -190,7 +190,7 @@ class SumUpUpstreamAlgorithm(TwwAlgorithm):
         )
 
     def addAdvancedParameter(self, parameter):
-        parameter.setFlags(parameter.flags() | QgsProcessingParameterDefinition.FlagAdvanced)
+        parameter.setFlags(parameter.flags() | QgsProcessingParameterDefinition.Flag.FlagAdvanced)
         self.addParameter(parameter)
 
     def processAlgorithm(
@@ -230,7 +230,7 @@ class SumUpUpstreamAlgorithm(TwwAlgorithm):
             self.OUTPUT,
             context,
             fields,
-            QgsWkbTypes.Point,
+            QgsWkbTypes.Type.Point,
             reach_layer.sourceCrs(),
         )
 
@@ -242,7 +242,7 @@ class SumUpUpstreamAlgorithm(TwwAlgorithm):
                 self.LOOP_OUTPUT,
                 context,
                 fields,
-                QgsWkbTypes.Point,
+                QgsWkbTypes.Type.Point,
                 reach_layer.sourceCrs(),
             )
 
@@ -317,10 +317,10 @@ class SumUpUpstreamAlgorithm(TwwAlgorithm):
             new_node.setFields(fields)
             new_node.setAttributes(node.attributes() + [time])
 
-            sink.addFeature(new_node, QgsFeatureSink.FastInsert)
+            sink.addFeature(new_node, QgsFeatureSink.Flag.FastInsert)
 
             if create_loop_layer and from_node_id in loop_nodes:
-                loop_sink.addFeature(node, QgsFeatureSink.FastInsert)
+                loop_sink.addFeature(node, QgsFeatureSink.Flag.FastInsert)
 
             feedback.setProgress(10 + current_feature / feature_count * 90)
 

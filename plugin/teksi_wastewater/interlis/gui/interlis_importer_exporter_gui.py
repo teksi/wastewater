@@ -89,7 +89,9 @@ class InterlisImporterExporterGui(QObject):
 
         except InterlisImporterExporterStopped:
             self._cleanup()
-            iface.messageBar().pushMessage("Warning", "Import was cancelled.", level=Qgis.Warning)
+            iface.messageBar().pushMessage(
+                "Warning", "Import was cancelled.", level=Qgis.MessageLevel.Warning
+            )
 
         except InterlisImporterExporterError as exception:
             self._cleanup()
@@ -158,7 +160,9 @@ class InterlisImporterExporterGui(QObject):
 
         except InterlisImporterExporterStopped:
             self._cleanup()
-            iface.messageBar().pushMessage("Warning", "Export was canceled.", level=Qgis.Warning)
+            iface.messageBar().pushMessage(
+                "Warning", "Export was canceled.", level=Qgis.MessageLevel.Warning
+            )
 
         except InterlisImporterExporterError as exception:
             self._cleanup()
@@ -189,10 +193,10 @@ class InterlisImporterExporterGui(QObject):
         iface.messageBar().pushWidget(widget, level)
 
     def show_failure(self, title, message, log_path):
-        self._show_results(title, message, log_path, Qgis.Warning)
+        self._show_results(title, message, log_path, Qgis.MessageLevel.Warning)
 
     def show_success(self, title, message, log_path):
-        self._show_results(title, message, log_path, Qgis.Success)
+        self._show_results(title, message, log_path, Qgis.MessageLevel.Success)
 
     def _check_for_canceled(self):
         if self.progress_dialog.wasCanceled():

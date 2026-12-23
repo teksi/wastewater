@@ -473,7 +473,7 @@ class TeksiWastewaterPlugin:
             self.iface.messageBar().pushMessage(
                 "Error",
                 "Cannot enable Symbology Triggers while layers are in edit mode. Please save or discard your edits first.",
-                level=Qgis.Critical,
+                level=Qgis.MessageLevel.Critical,
             )
             return
 
@@ -499,7 +499,7 @@ class TeksiWastewaterPlugin:
             self.iface.messageBar().pushMessage(
                 "Error",
                 "Cannot disable Symbology Triggers while layers are in edit mode. Please save or discard your edits first.",
-                level=Qgis.Critical,
+                level=Qgis.MessageLevel.Critical,
             )
             return
 
@@ -524,7 +524,7 @@ class TeksiWastewaterPlugin:
             self.iface.messageBar().pushMessage(
                 "Error",
                 "Cannot disable Symbology Triggers while layers are in edit mode. Please save or discard your edits first.",
-                level=Qgis.Critical,
+                level=Qgis.MessageLevel.Critical,
             )
             return
 
@@ -658,7 +658,7 @@ class TeksiWastewaterPlugin:
             self.iface.messageBar().pushMessage(
                 "Error",
                 "Cannot refresh network topology while layers are in edit mode. Please save or discard your edits first.",
-                level=Qgis.Critical,
+                level=Qgis.MessageLevel.Critical,
             )
             return
 
@@ -765,7 +765,7 @@ class TeksiWastewaterPlugin:
             self.iface.messageBar().pushMessage(
                 "Error",
                 "Cannot export data while layers are in edit mode. Please save or discard your edits first.",
-                level=Qgis.Critical,
+                level=Qgis.MessageLevel.Critical,
             )
             return
 
@@ -783,7 +783,7 @@ class TeksiWastewaterPlugin:
                     "Error",
                     "Could not load Interlis exporter due to unmet dependencies.",
                     showMore=f"Error details:\n{str(e)}",
-                    level=Qgis.Critical,
+                    level=Qgis.MessageLevel.Critical,
                 )
                 self.logger.error(str(e))
                 return
@@ -793,7 +793,7 @@ class TeksiWastewaterPlugin:
                     "Error",
                     "Could not load Interlis exporter due to missing Java.",
                     showMore=f"Error details:\n{str(e)}",
-                    level=Qgis.Critical,
+                    level=Qgis.MessageLevel.Critical,
                 )
                 self.logger.error(str(e))
                 return
@@ -804,7 +804,7 @@ class TeksiWastewaterPlugin:
             self.iface.messageBar().pushMessage(
                 "Error",
                 f"Could not load start the Interlis exporter due to unmet dependencies: {exception}.",
-                level=Qgis.Critical,
+                level=Qgis.MessageLevel.Critical,
             )
             self.logger.error(str(exception))
             return
@@ -818,7 +818,7 @@ class TeksiWastewaterPlugin:
             self.iface.messageBar().pushMessage(
                 "Error",
                 "Cannot export data while layers are in edit mode. Please save or discard your edits first.",
-                level=Qgis.Critical,
+                level=Qgis.MessageLevel.Critical,
             )
             return
 
@@ -835,7 +835,7 @@ class TeksiWastewaterPlugin:
                     "Error",
                     "Could not load Interlis importer due to unmet dependencies.",
                     showMore=f"Error details:\n{str(e)}",
-                    level=Qgis.Critical,
+                    level=Qgis.MessageLevel.Critical,
                 )
                 self.logger.error(str(e))
                 return
@@ -845,7 +845,7 @@ class TeksiWastewaterPlugin:
                     "Error",
                     "Could not load Interlis importer due to missing Java.",
                     showMore=f"Error details:\n{str(e)}",
-                    level=Qgis.Critical,
+                    level=Qgis.MessageLevel.Critical,
                 )
                 self.logger.error(str(e))
                 return
@@ -856,7 +856,7 @@ class TeksiWastewaterPlugin:
             self.iface.messageBar().pushMessage(
                 "Error",
                 f"Could not load start the Interlis importer due to unmet dependencies: {exception}.",
-                level=Qgis.Critical,
+                level=Qgis.MessageLevel.Critical,
             )
             self.logger.error(str(exception))
             return
@@ -871,7 +871,7 @@ class TeksiWastewaterPlugin:
             self.iface.messageBar().pushMessage(
                 "Error",
                 "Could not determine the Postgres connection information. Make sure the TWW project is loaded.",
-                level=Qgis.Critical,
+                level=Qgis.MessageLevel.Critical,
             )
 
         self.logger.debug(
@@ -950,8 +950,8 @@ class TeksiWastewaterPlugin:
 
     def _qgis_issue_level(self, issue_level):
         if issue_level == IssueLevel.ERROR:
-            return Qgis.Critical
+            return Qgis.MessageLevel.Critical
         elif issue_level == IssueLevel.INFO:
-            return Qgis.Info
+            return Qgis.MessageLevel.Info
 
-        return Qgis.Warning
+        return Qgis.MessageLevel.Warning

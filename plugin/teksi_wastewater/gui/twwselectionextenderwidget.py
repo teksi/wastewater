@@ -73,6 +73,6 @@ class TwwSelectionExtenderWidget(QDockWidget, DOCK_WIDGET_UI):
         self.iface.messageBar().pushMessage(
             self.tr("Selection Extender"),
             self.tr("Reach memory reset."),
-            level=Qgis.Info,
+            level=Qgis.MessageLevel.Info,
             duration=3,
         )

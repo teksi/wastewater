@@ -164,10 +164,13 @@ class TwwMapTool(QgsMapTool):
             self.node_layer = self.network_analyzer.getNodeLayer()
             self.snapper = QgsMapCanvasSnappingUtils(self.canvas)
             config = QgsSnappingConfig()
-            config.setMode(QgsSnappingConfig.AdvancedConfiguration)
+            config.setMode(QgsSnappingConfig.SnappingMode.AdvancedConfiguration)
             config.setEnabled(True)
             ils = QgsSnappingConfig.IndividualLayerSettings(
-                True, QgsSnappingConfig.VertexAndSegment, 16, QgsTolerance.Pixels
+                True,
+                QgsSnappingConfig.SnappingType.VertexAndSegment,
+                16,
+                QgsTolerance.UnitType.Pixels,
             )
             config.setIndividualLayerSettings(self.node_layer, ils)
             self.snapper.setConfig(config)
@@ -470,7 +473,7 @@ class TwwProfileMapTool(TwwMapTool):
                     self.selectedPathPoints.append((match.featureId(), QgsPointXY(match.point())))
                 else:
                     msg = self.msgBar.createMessage("No path found")
-                    self.msgBar.pushWidget(msg, Qgis.Info)
+                    self.msgBar.pushWidget(msg, Qgis.MessageLevel.Info)
             else:
                 self.selectedPathPoints.append((match.featureId(), QgsPointXY(match.point())))
 
@@ -537,7 +540,7 @@ class TwwTreeMapTool(TwwMapTool):
             marker.setCenter(match.point())
             marker.setColor(QColor("#FFFF33"))
             marker.setIconSize(10)
-            marker.setIconType(QgsVertexMarker.ICON_X)
+            marker.setIconType(QgsVertexMarker.IconType.ICON_X)
             marker.setPenWidth(2)
             self.highlightedPoints.append(marker)
 
@@ -612,9 +615,9 @@ class TwwAreaSnapper(QgsMapCanvasSnappingUtils):
 
         if matches:
             match = matches[0]
-        elif self.config().mode() == QgsSnappingConfig.AdvancedConfiguration:
+        elif self.config().mode() == QgsSnappingConfig.SnappingMode.AdvancedConfiguration:
             for layer in self.layers():
-                if layer.type & QgsPointLocator.Area:
+                if layer.type & QgsPointLocator.Type.Area:
                     loc = self.locatorForLayer(layer.layer)
                     results = loc.pointInPolygon(pt)
                     if results:
@@ -641,10 +644,12 @@ class TwwMapToolConnectNetworkElements(QgsMapTool):
         self.iface = iface
         self.action = action
 
-        self.rbline = QgsRubberBand(self.iface.mapCanvas(), QgsWkbTypes.LineGeometry)
+        self.rbline = QgsRubberBand(self.iface.mapCanvas(), QgsWkbTypes.GeometryType.LineGeometry)
         self.rbline.setColor(QColor("#f4530e"))
         self.rbline.setWidth(3)
-        self.rbmarkers = QgsRubberBand(self.iface.mapCanvas(), QgsWkbTypes.PointGeometry)
+        self.rbmarkers = QgsRubberBand(
+            self.iface.mapCanvas(), QgsWkbTypes.GeometryType.PointGeometry
+        )
         self.rbmarkers.setColor(QColor("#f4530e"))
         self.rbmarkers.setIconSize(6)
 
@@ -750,13 +755,16 @@ class TwwMapToolConnectNetworkElements(QgsMapTool):
 
     def setSnapLayers(self, snapper, layers):
         config = QgsSnappingConfig()
-        config.setMode(QgsSnappingConfig.AdvancedConfiguration)
+        config.setMode(QgsSnappingConfig.SnappingMode.AdvancedConfiguration)
         config.setEnabled(True)
 
         for layer in layers:
             if layer:
                 ils = QgsSnappingConfig.IndividualLayerSettings(
-                    True, QgsSnappingConfig.VertexAndSegment, 16, QgsTolerance.Pixels
+                    True,
+                    QgsSnappingConfig.SnappingType.VertexAndSegment,
+                    16,
+                    QgsTolerance.UnitType.Pixels,
                 )
                 config.setIndividualLayerSettings(layer, ils)
 
@@ -773,7 +781,7 @@ class TwwMapToolConnectNetworkElements(QgsMapTool):
         snap_match = self.snapper.snapToMap(pt)
 
         if snap_match.isValid():
-            if snap_match.type() != QgsPointLocator.Area:
+            if snap_match.type() != QgsPointLocator.Type.Area:
                 pt = snap_match.point()
             self.matchpoint = pt
 
@@ -844,7 +852,7 @@ class TwwMapToolConnectNetworkElements(QgsMapTool):
         self.rbline.hide()
         self.rbline.reset()
         self.rbmarkers.hide()
-        self.rbmarkers.reset(QgsWkbTypes.PointGeometry)
+        self.rbmarkers.reset(QgsWkbTypes.GeometryType.PointGeometry)
         self.rbmarkers.addPoint(QgsPointXY())
         self.snapresult = None
         self.source_match = None
@@ -913,7 +921,7 @@ class TwwMapToolConnectNetworkElements(QgsMapTool):
                     self.tr('Layer "{layername}" can\'t be made editable').format(
                         layername=source.layer().name()
                     ),
-                    Qgis.Warning,
+                    Qgis.MessageLevel.Warning,
                     5,
                 )
             elif source.layer().updateFeature(source_feature):
@@ -922,12 +930,12 @@ class TwwMapToolConnectNetworkElements(QgsMapTool):
                     self.tr("Connected {} to {}").format(
                         source_feature["identifier"], target_feature["identifier"]
                     ),
-                    Qgis.Info,
+                    Qgis.MessageLevel.Info,
                     5,
                 )
             else:
                 self.iface.messageBar().pushMessage(
-                    "TWW", self.tr("Error connecting features"), Qgis.Warning, 5
+                    "TWW", self.tr("Error connecting features"), Qgis.MessageLevel.Warning, 5
                 )
 
         self.reset()

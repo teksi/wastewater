@@ -290,7 +290,7 @@ class InterlisImportSelectionDialog(QDialog):
 
         if iface:
             iface.messageBar().pushMessage(
-                "Sucess", "Data successfully imported", level=Qgis.Success
+                "Sucess", "Data successfully imported", level=Qgis.MessageLevel.Success
             )
 
     def rollback_session(self):
@@ -299,7 +299,9 @@ class InterlisImportSelectionDialog(QDialog):
             self.session.close()
 
         if iface:
-            iface.messageBar().pushMessage("Error", "Import was canceled", level=Qgis.Warning)
+            iface.messageBar().pushMessage(
+                "Error", "Import was canceled", level=Qgis.MessageLevel.Warning
+            )
 
     def get_obj_from_listitem(self, listitem):
         for obj, editor in self.editors.items():

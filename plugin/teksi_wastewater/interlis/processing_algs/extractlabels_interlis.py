@@ -104,7 +104,7 @@ class ExtractlabelsInterlisAlgorithm(TwwAlgorithm):
             QgsProcessingParameterVectorLayer(
                 self.INPUT_STRUCTURE_VIEW_LAYER,
                 description=self.tr("Structure view layer"),
-                types=[QgsWkbTypes.PointGeometry],
+                types=[QgsWkbTypes.GeometryType.PointGeometry],
             )
         )
 
@@ -112,7 +112,7 @@ class ExtractlabelsInterlisAlgorithm(TwwAlgorithm):
             QgsProcessingParameterVectorLayer(
                 self.INPUT_REACH_VIEW_LAYER,
                 description=self.tr("Reach view layer"),
-                types=[QgsWkbTypes.LineGeometry],
+                types=[QgsWkbTypes.GeometryType.LineGeometry],
             )
         )
 
@@ -120,7 +120,7 @@ class ExtractlabelsInterlisAlgorithm(TwwAlgorithm):
             QgsProcessingParameterVectorLayer(
                 self.INPUT_CATCHMENT_LAYER,
                 description=self.tr("Catchment layer"),
-                types=[QgsWkbTypes.PolygonGeometry],
+                types=[QgsWkbTypes.GeometryType.PolygonGeometry],
                 optional=True,
             )
         )
@@ -129,7 +129,7 @@ class ExtractlabelsInterlisAlgorithm(TwwAlgorithm):
             QgsProcessingParameterVectorLayer(
                 self.INPUT_MEASURE_POINT_LAYER,
                 description=self.tr("Measure Point layer"),
-                types=[QgsWkbTypes.LineGeometry],
+                types=[QgsWkbTypes.GeometryType.LineGeometry],
                 optional=True,
             )
         )
@@ -138,7 +138,7 @@ class ExtractlabelsInterlisAlgorithm(TwwAlgorithm):
             QgsProcessingParameterVectorLayer(
                 self.INPUT_MEASURE_LINE_LAYER,
                 description=self.tr("Measure Line layer"),
-                types=[QgsWkbTypes.LineGeometry],
+                types=[QgsWkbTypes.GeometryType.LineGeometry],
                 optional=True,
             )
         )
@@ -147,7 +147,7 @@ class ExtractlabelsInterlisAlgorithm(TwwAlgorithm):
             QgsProcessingParameterVectorLayer(
                 self.INPUT_MEASURE_POLYGON_LAYER,
                 description=self.tr("Measure Polygon layer"),
-                types=[QgsWkbTypes.PolygonGeometry],
+                types=[QgsWkbTypes.GeometryType.PolygonGeometry],
                 optional=True,
             )
         )
@@ -156,7 +156,7 @@ class ExtractlabelsInterlisAlgorithm(TwwAlgorithm):
             QgsProcessingParameterVectorLayer(
                 self.INPUT_BUILDING_GROUP_LAYER,
                 description=self.tr("Building group layer"),
-                types=[QgsWkbTypes.PolygonGeometry],
+                types=[QgsWkbTypes.GeometryType.PolygonGeometry],
                 optional=True,
             )
         )

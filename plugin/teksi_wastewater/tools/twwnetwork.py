@@ -148,14 +148,14 @@ class TwwGraphManager(QObject):
             self.message_emitted.emit(
                 self.tr("Success"),
                 self.tr("Materialized Views successfully updated"),
-                Qgis.Success,
+                Qgis.MessageLevel.Success,
             )
 
         except Exception as exception:
             self.message_emitted.emit(
                 self.tr("Error"),
                 self.tr(f"Materialized Views update failed:\n\n{exception}"),
-                Qgis.Critical,
+                Qgis.MessageLevel.Critical,
             )
 
         try:
@@ -165,14 +165,14 @@ class TwwGraphManager(QObject):
             self.message_emitted.emit(
                 self.tr("Success"),
                 self.tr("Network successfully updated"),
-                Qgis.Success,
+                Qgis.MessageLevel.Success,
             )
 
         except Exception as exception:
             self.message_emitted.emit(
                 self.tr("Error"),
                 self.tr(f"Network update failed:\n\n{exception}"),
-                Qgis.Critical,
+                Qgis.MessageLevel.Critical,
             )
 
     def _profile(self, name):
@@ -406,7 +406,7 @@ class TwwFeatureCache:
             else:
                 return feat[attr]
         except KeyError:
-            QgsMessageLog.logMessage(f"Unknown field {attr}", "tww", Qgis.Critical)
+            QgsMessageLog.logMessage(f"Unknown field {attr}", "tww", Qgis.MessageLevel.Critical)
             return None
 
     def attrAsGeometry(self, feat, attr):
