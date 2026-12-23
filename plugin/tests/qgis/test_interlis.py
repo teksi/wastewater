@@ -121,6 +121,23 @@ class TestInterlis(unittest.TestCase):
         self.assertIsNotNone(result)
         self.assertEqual(result[0], 50)
 
+        # Both log-card relationships must survive the DSS round trip.
+        expected = {
+            "ch080qwzSK000001": ("ch080qwzSK000001", None),
+            "ch080qwzSK000002": ("ch080qwzSK000001", "ch080qwzSK000004"),
+            "ch080qwzSK000003": ("ch080qwzSK000001", None),
+            "ch080qwzSK000004": ("ch080qwzSK000001", None),
+            "ch080qwzSK000005": (None, None),
+            "ch080qwzSK000006": (None, None),
+        }
+        imported = {
+            obj_id: (next_building, main_structure)
+            for obj_id, next_building, main_structure in DatabaseUtils.fetchall(
+                "SELECT obj_id, fk_next_special_building, fk_main_structure "
+                "FROM tww_od.log_card"
+            )
+        }
+
         # Export minimal dss
         export_xtf_file = self._get_output_filename("export_minimal_dss_dataset.xtf")
         interlisImporterExporter.interlis_export(
@@ -128,6 +145,23 @@ class TestInterlis(unittest.TestCase):
             export_models=[config.MODEL_NAME_DSS],
             logs_next_to_file=True,
             user_interaction=False,
+        )
+
+        exported = {}
+        xtf_file = export_xtf_file.replace(".xtf", f"_{config.MODEL_NAME_DSS}.xtf")
+        for obj_id in expected:
+            card = self._get_xtf_object(xtf_file, config.TOPIC_NAME_DSS, "Stammkarte", obj_id)
+            self.assertIsNotNone(card, obj_id)
+            next_building = card.find("{*}Naechstes_SBWRef")
+            main_structure = card.find("{*}HauptbauwerkRef")
+            exported[obj_id] = (
+                next_building.get("REF") if next_building is not None else None,
+                main_structure.get("REF") if main_structure is not None else None,
+            )
+
+        self.assertEqual(
+            ({obj_id: imported[obj_id] for obj_id in expected}, exported),
+            (expected, expected),
         )
 
     def test_get_xtf_models(self):
