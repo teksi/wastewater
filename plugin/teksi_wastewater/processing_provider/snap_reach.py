@@ -63,7 +63,7 @@ class SnapReachAlgorithm(TwwAlgorithm):
         self.addParameter(
             QgsProcessingParameterNumber(
                 self.DISTANCE,
-                type=QgsProcessingParameterNumber.Double,
+                type=QgsProcessingParameterNumber.Type.Double,
                 description=self.tr(
                     "Maximum snapping distance in meters. Set to 0 for no maximum."
                 ),
@@ -128,7 +128,7 @@ class SnapReachAlgorithm(TwwAlgorithm):
                 feedback.setProgress(current_feature * 100.0 / feature_count)
 
             self.processFeatures(reaches, reach_layer, wastewater_node_layer, distance)
-        except:  # NOQA
+        except Exception:
             reach_layer.destroyEditCommand()
             raise
         reach_layer.endEditCommand()

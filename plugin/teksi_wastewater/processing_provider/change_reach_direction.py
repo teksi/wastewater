@@ -44,7 +44,7 @@ class ChangeReachDirection(TwwAlgorithm):
         return self.tr("Change reach direction")
 
     def flags(self):
-        return super().flags() | QgsProcessingAlgorithm.FlagNoThreading
+        return super().flags() | QgsProcessingAlgorithm.Flag.FlagNoThreading
 
     def initAlgorithm(self, config=None):
         """Here we define the inputs and output of the algorithm, along

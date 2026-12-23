@@ -21,7 +21,6 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
 class InterlisImportSelectionDialog(QDialog):
-
     class Columns(IntEnum):
         NAME = 0
         STATE = 1
@@ -205,7 +204,6 @@ class InterlisImportSelectionDialog(QDialog):
                 treeWidgetItemAttribute.setText(self.ColumnsDebug.VALUE, f"{val}")
 
             if editor.status == Editor.MODIFIED:
-
                 history = get_history(editor.obj, attribute.key)
 
                 value_old = None
@@ -292,7 +290,7 @@ class InterlisImportSelectionDialog(QDialog):
 
         if iface:
             iface.messageBar().pushMessage(
-                "Sucess", "Data successfully imported", level=Qgis.Success
+                "Sucess", "Data successfully imported", level=Qgis.MessageLevel.Success
             )
 
     def rollback_session(self):
@@ -301,7 +299,9 @@ class InterlisImportSelectionDialog(QDialog):
             self.session.close()
 
         if iface:
-            iface.messageBar().pushMessage("Error", "Import was canceled", level=Qgis.Warning)
+            iface.messageBar().pushMessage(
+                "Error", "Import was canceled", level=Qgis.MessageLevel.Warning
+            )
 
     def get_obj_from_listitem(self, listitem):
         for obj, editor in self.editors.items():

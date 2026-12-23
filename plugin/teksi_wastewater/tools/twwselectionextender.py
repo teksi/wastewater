@@ -36,7 +36,7 @@ class TwwSelectionExtender(QObject):
             self._msg(
                 self.tr("Selection Extender"),
                 self.tr("Layer vw_tww_reach not loaded."),
-                Qgis.Warning,
+                Qgis.MessageLevel.Warning,
             )
 
         selected_reach_fids = reach_layer.selectedFeatureIds()
@@ -44,7 +44,7 @@ class TwwSelectionExtender(QObject):
             self._msg(
                 self.tr("Selection Extender"),
                 self.tr("No selected reaches in vw_tww_reach. Reaches selection reset"),
-                Qgis.Info,
+                Qgis.MessageLevel.Info,
             )
             self.reset()
             return
@@ -82,7 +82,7 @@ class TwwSelectionExtender(QObject):
             self.tr(
                 f"Extended selection: reaches={len(selected_reach_fids)}, nodes={len(node_obj_ids)}, catchments={len(catch_target_fids)}"
             ),
-            Qgis.Success,
+            Qgis.MessageLevel.Success,
         )
 
     def _collect_node_obj_ids_from_reaches(

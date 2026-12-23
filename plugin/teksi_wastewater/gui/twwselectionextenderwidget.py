@@ -8,7 +8,6 @@ DOCK_WIDGET_UI = get_ui_class("twwselectionextenderwidget.ui")
 
 
 class TwwSelectionExtenderWidget(QDockWidget, DOCK_WIDGET_UI):
-
     def __init__(self, iface, parent=None):
         super().__init__(parent)
         self.iface = iface
@@ -74,6 +73,6 @@ class TwwSelectionExtenderWidget(QDockWidget, DOCK_WIDGET_UI):
         self.iface.messageBar().pushMessage(
             self.tr("Selection Extender"),
             self.tr("Reach memory reset."),
-            level=Qgis.Info,
+            level=Qgis.MessageLevel.Info,
             duration=3,
         )

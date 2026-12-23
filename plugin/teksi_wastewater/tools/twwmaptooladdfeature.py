@@ -176,7 +176,7 @@ class TwwMapToolAddFeature(QgsMapToolAdvancedDigitizing):
         f = QgsFeature(self.layer.fields())
         f.setGeometry(self.rubberband.asGeometry())
         dlg = self.iface.getFeatureForm(self.layer, f)
-        dlg.setMode(QgsAttributeEditorContext.AddFeatureMode)
+        dlg.setMode(QgsAttributeEditorContext.Mode.AddFeatureMode)
         dlg.exec()
         self.rubberband.reset3D()
         self.temp_rubberband.reset()
@@ -223,18 +223,18 @@ class TwwMapToolAddReach(TwwMapToolAddFeature):
         self.setAutoSnapEnabled(True)
 
         layer_snapping_configs = [
-            {"layer": self.node_layer, "mode": QgsSnappingConfig.Vertex},
-            {"layer": self.reach_layer, "mode": QgsSnappingConfig.VertexAndSegment},
+            {"layer": self.node_layer, "mode": QgsSnappingConfig.SnappingType.Vertex},
+            {"layer": self.reach_layer, "mode": QgsSnappingConfig.SnappingType.VertexAndSegment},
         ]
         self.snapping_configs = []
         self.snapping_utils = QgsMapCanvasSnappingUtils(self.iface.mapCanvas())
 
         for lsc in layer_snapping_configs:
             config = QgsSnappingConfig()
-            config.setMode(QgsSnappingConfig.AdvancedConfiguration)
+            config.setMode(QgsSnappingConfig.SnappingMode.AdvancedConfiguration)
             config.setEnabled(True)
             settings = QgsSnappingConfig.IndividualLayerSettings(
-                True, lsc["mode"], 10, QgsTolerance.Pixels
+                True, lsc["mode"], 10, QgsTolerance.UnitType.Pixels
             )
             config.setIndividualLayerSettings(lsc["layer"], settings)
             self.snapping_configs.append(config)
@@ -276,11 +276,11 @@ class TwwMapToolAddReach(TwwMapToolAddFeature):
 
         if match.hasVertex():
             if match.layer():
-                icon_type = QgsVertexMarker.ICON_BOX  # vertex snap
+                icon_type = QgsVertexMarker.IconType.ICON_BOX  # vertex snap
             else:
-                icon_type = QgsVertexMarker.ICON_X  # intersection snap
+                icon_type = QgsVertexMarker.IconType.ICON_X  # intersection snap
         else:
-            icon_type = QgsVertexMarker.ICON_DOUBLE_TRIANGLE  # must be segment snap
+            icon_type = QgsVertexMarker.IconType.ICON_DOUBLE_TRIANGLE  # must be segment snap
         self.snapping_marker.setIconType(icon_type)
         self.snapping_marker.setCenter(match.point())
 
@@ -401,7 +401,7 @@ class TwwMapToolAddReach(TwwMapToolAddFeature):
                     f.setAttribute(level_field_index, level)
 
             dlg = self.iface.getFeatureForm(self.layer, f)
-            dlg.setMode(QgsAttributeEditorContext.AddFeatureMode)
+            dlg.setMode(QgsAttributeEditorContext.Mode.AddFeatureMode)
             dlg.exec()
             self.last_feature_attributes = dlg.feature().attributes()
 
@@ -464,7 +464,7 @@ class TwwMapToolRectangularGeometryBase(QgsMapToolAdvancedDigitizing):
 
         self.rubberband = QgsRubberBand(
             iface.mapCanvas(),
-            QgsWkbTypes.LineGeometry,
+            QgsWkbTypes.GeometryType.LineGeometry,
         )
         self.rubberband.setColor(QColor("#ee5555"))
         self.rubberband.setWidth(2)
@@ -488,7 +488,7 @@ class TwwMapToolRectangularGeometryBase(QgsMapToolAdvancedDigitizing):
         reply = QMessageBox.question(
             self.iface.mainWindow(),
             self.tr("Replace geometry"),
-            self.tr("A detailed geometry already exists.\n\n" "Do you want to replace it?"),
+            self.tr("A detailed geometry already exists.\n\nDo you want to replace it?"),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
 
@@ -561,16 +561,15 @@ class TwwMapToolRectangularGeometryBase(QgsMapToolAdvancedDigitizing):
         self.snapping_configs = []
 
         for layer in layers:
-
             config = QgsSnappingConfig()
             config.setEnabled(True)
-            config.setMode(QgsSnappingConfig.AdvancedConfiguration)
+            config.setMode(QgsSnappingConfig.SnappingMode.AdvancedConfiguration)
 
             settings = QgsSnappingConfig.IndividualLayerSettings(
                 True,
-                QgsSnappingConfig.Vertex,
+                QgsSnappingConfig.SnappingType.Vertex,
                 10,
-                QgsTolerance.Pixels,
+                QgsTolerance.UnitType.Pixels,
             )
 
             config.setIndividualLayerSettings(
@@ -583,7 +582,6 @@ class TwwMapToolRectangularGeometryBase(QgsMapToolAdvancedDigitizing):
     def snap(self, event):
 
         for config in self.snapping_configs:
-
             self.snapping_utils.setConfig(config)
 
             match = self.snapping_utils.snapToMap(QgsPointXY(event.originalMapPoint()))
@@ -601,7 +599,6 @@ class TwwMapToolRectangularGeometryBase(QgsMapToolAdvancedDigitizing):
     def updateSnapMarker(self, match):
 
         if not match.isValid():
-
             if self.snapping_marker is not None:
                 self.canvas.scene().removeItem(self.snapping_marker)
                 self.snapping_marker = None
@@ -609,10 +606,9 @@ class TwwMapToolRectangularGeometryBase(QgsMapToolAdvancedDigitizing):
             return
 
         if self.snapping_marker is None:
-
             self.snapping_marker = QgsVertexMarker(self.canvas)
             self.snapping_marker.setPenWidth(3)
-            self.snapping_marker.setColor(QColor(Qt.magenta))
+            self.snapping_marker.setColor(QColor(Qt.GlobalColor.magenta))
 
         self.snapping_marker.setCenter(match.point())
 
@@ -705,7 +701,7 @@ class TwwMapToolDigitizeDrainageChannel(TwwMapToolRectangularGeometryBase):
             QMessageBox.warning(
                 self.iface.mainWindow(),
                 self.tr("Drainage channel"),
-                self.tr("The selected wastewater structure " "has no associated wastewater node."),
+                self.tr("The selected wastewater structure has no associated wastewater node."),
             )
             return
 
@@ -721,9 +717,7 @@ class TwwMapToolDigitizeDrainageChannel(TwwMapToolRectangularGeometryBase):
 
         msgtitle = self.tr("Digitize Drainage Channel")
 
-        msg = self.tr(
-            "Click channel endpoint. " "Hold CTRL for custom width. " "Right click to abort."
-        )
+        msg = self.tr("Click channel endpoint. Hold CTRL for custom width. Right click to abort.")
 
         self.messageBarItem = self.iface.messageBar().createMessage(
             msgtitle,
@@ -734,7 +728,7 @@ class TwwMapToolDigitizeDrainageChannel(TwwMapToolRectangularGeometryBase):
 
     def canvasReleaseEvent(self, event):
 
-        if event.button() == Qt.RightButton:
+        if event.button() == Qt.MouseButton.RightButton:
             self.deactivate()
             return
 
@@ -742,8 +736,7 @@ class TwwMapToolDigitizeDrainageChannel(TwwMapToolRectangularGeometryBase):
 
         width = 0.10
 
-        if QApplication.keyboardModifiers() & Qt.ControlModifier:
-
+        if QApplication.keyboardModifiers() & Qt.KeyboardModifier.ControlModifier:
             custom_width = self.askWidth("0.20")
 
             if custom_width is None:
@@ -758,7 +751,6 @@ class TwwMapToolDigitizeDrainageChannel(TwwMapToolRectangularGeometryBase):
         )
 
         if self.geometry:
-
             self.geometryDigitized.emit()
 
             self.deactivate()
@@ -807,7 +799,7 @@ class TwwMapToolDigitizeRectangularGeometry(TwwMapToolRectangularGeometryBase):
 
     def canvasReleaseEvent(self, event):
 
-        if event.button() == Qt.RightButton:
+        if event.button() == Qt.MouseButton.RightButton:
             self.deactivate()
             return
 
@@ -816,7 +808,6 @@ class TwwMapToolDigitizeRectangularGeometry(TwwMapToolRectangularGeometryBase):
         self.rubberband.addPoint(point)
 
         if self.firstPoint is None:
-
             self.firstPoint = point
 
             return
@@ -833,7 +824,6 @@ class TwwMapToolDigitizeRectangularGeometry(TwwMapToolRectangularGeometryBase):
         )
 
         if self.geometry:
-
             self.geometryDigitized.emit()
 
             self.deactivate()

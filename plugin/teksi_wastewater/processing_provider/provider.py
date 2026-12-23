@@ -101,7 +101,7 @@ class TwwProcessingProvider(QgsProcessingProvider):
                 "Error",
                 "Could not load tww2ili due to unmet dependencies.",
                 showMore=f"Error details:\n{str(e)}",
-                level=Qgis.Critical,
+                level=Qgis.MessageLevel.Critical,
             )
             logger.error(str(e))
         return algs

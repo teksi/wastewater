@@ -125,7 +125,7 @@ class SwmmExtractResultsAlgorithm(TwwAlgorithm):
                 index = fields.indexOf(k)
                 if index != -1:
                     sf.setAttribute(k, ns[k])
-            sink_node.addFeature(sf, QgsFeatureSink.FastInsert)
+            sink_node.addFeature(sf, QgsFeatureSink.Flag.FastInsert)
         feedback.setProgress(50)
 
         # create feature sink for link summary
@@ -153,7 +153,7 @@ class SwmmExtractResultsAlgorithm(TwwAlgorithm):
                 index = fields.indexOf(k)
                 if index != -1:
                     sf.setAttribute(k, ns[k])
-            sink_link.addFeature(sf, QgsFeatureSink.FastInsert)
+            sink_link.addFeature(sf, QgsFeatureSink.Flag.FastInsert)
         feedback.setProgress(100)
 
         return {self.NODE_SUMMARY: sink_node, self.LINK_SUMMARY: sink_link}

@@ -90,7 +90,7 @@ class TwwPlotSVGWidget(QWidget):
         if developer_mode is True:
             self.webView.page().settings().setAttribute(QWebSettings.DeveloperExtrasEnabled, True)
         else:
-            self.webView.setContextMenuPolicy(Qt.NoContextMenu)
+            self.webView.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
 
         self.webView.load(QUrl(url))
         self.frame = self.webView.page().mainFrame()
@@ -112,8 +112,8 @@ class TwwPlotSVGWidget(QWidget):
         self.verticalExaggerationChanged.emit(val)
 
     def printProfile(self):
-        printer = QPrinter(QPrinter.HighResolution)
-        printer.setOutputFormat(QPrinter.PdfFormat)
+        printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+        printer.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
         printer.setPaperSize(QPrinter.A4)
         printer.setOrientation(QPrinter.Landscape)
 

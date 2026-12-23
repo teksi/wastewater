@@ -67,7 +67,7 @@ class FlowTimesAlgorithm(TwwAlgorithm):
         return self.tr("Flow times downstream")
 
     def flags(self):
-        return super().flags() | QgsProcessingAlgorithm.FlagNoThreading
+        return super().flags() | QgsProcessingAlgorithm.Flag.FlagNoThreading
 
     def initAlgorithm(self, config=None):
         """Here we define the inputs and output of the algorithm, along
@@ -80,7 +80,7 @@ class FlowTimesAlgorithm(TwwAlgorithm):
             QgsProcessingParameterVectorLayer(
                 self.REACH_LAYER,
                 description=description,
-                types=[QgsProcessing.TypeVectorLine],
+                types=[QgsProcessing.SourceType.TypeVectorLine],
             )
         )
         description = self.tr("Flow times layer")
@@ -88,7 +88,7 @@ class FlowTimesAlgorithm(TwwAlgorithm):
             QgsProcessingParameterVectorLayer(
                 self.FLOWTIMES_LAYER,
                 description=description,
-                types=[QgsProcessing.TypeVector],
+                types=[QgsProcessing.SourceType.TypeVector],
             )
         )
         description = self.tr("Reach id field")
@@ -105,7 +105,7 @@ class FlowTimesAlgorithm(TwwAlgorithm):
                 self.FLOWTIMES_FIELD,
                 description=description,
                 parentLayerParameterName=self.FLOWTIMES_LAYER,
-                type=QgsProcessingParameterField.Numeric,
+                type=QgsProcessingParameterField.DataType.Numeric,
             )
         )
 
@@ -133,7 +133,7 @@ class FlowTimesAlgorithm(TwwAlgorithm):
             self.OUTPUT,
             context,
             fields,
-            QgsWkbTypes.LineString,
+            QgsWkbTypes.Type.LineString,
             reach_layer.sourceCrs(),
         )
         if sink is None:
@@ -207,7 +207,7 @@ class FlowTimesAlgorithm(TwwAlgorithm):
             sf.setFields(fields)
             sf.setAttribute("flow_time", flow_time)
             sf.setGeometry(edge_feature.geometry())
-            sink.addFeature(sf, QgsFeatureSink.FastInsert)
+            sink.addFeature(sf, QgsFeatureSink.Flag.FastInsert)
 
         # f.setAttributes(attrs)
         # sink.addFeature(f, QgsFeatureSink.FastInsert)
