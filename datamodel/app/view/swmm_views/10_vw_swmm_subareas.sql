@@ -17,7 +17,10 @@ SELECT
   NULL::float as PctRouted,
   ca.identifier as description,
   ca.obj_id::varchar as tag,
-  state as state,
+  CASE
+    WHEN state IN ('rw_current', 'ww_current') THEN 'current'
+    ELSE 'planned'
+  END as state,
   CASE
 		WHEN _function_hierarchic in (5062, 5064, 5066, 5068, 5069, 5070, 5071, 5072, 5074) THEN 'primary'
 		ELSE 'secondary'
