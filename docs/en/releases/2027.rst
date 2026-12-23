@@ -48,7 +48,7 @@ Adaptions to project file
 
 
  Adaptions to project file:
- 
+
  - Fix outdated field references and expressions in the QGIS project
 
  The following views have been adapted and need an adaption of existing TWW 2026 project files:
