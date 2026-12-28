@@ -413,11 +413,22 @@ def vw_tww_reach(connection: psycopg.Connection, extra_definition: dict = None):
 
 
     -- REACH DELETE
-    -- Rule: vw_tww_reach_delete()
+    -- Function: ft_vw_tww_reach_delete()
 
-    CREATE OR REPLACE RULE vw_tww_reach_delete AS ON DELETE TO tww_app.vw_tww_reach DO INSTEAD (
+    CREATE OR REPLACE FUNCTION tww_app.ft_vw_tww_reach_delete()
+      RETURNS trigger AS
+    $BODY$
+    DECLARE
+    BEGIN
       DELETE FROM tww_od.reach WHERE obj_id = OLD.obj_id;
-    );
+    RETURN OLD;
+    END; $BODY$ LANGUAGE plpgsql VOLATILE;
+
+    DROP RULE IF EXISTS vw_tww_reach_delete ON tww_app.vw_tww_reach;
+    DROP TRIGGER IF EXISTS vw_tww_reach_delete ON tww_app.vw_tww_reach;
+
+    CREATE TRIGGER vw_tww_reach_delete INSTEAD OF DELETE ON tww_app.vw_tww_reach
+      FOR EACH ROW EXECUTE PROCEDURE tww_app.ft_vw_tww_reach_delete();
     """
     cursor.execute(trigger_delete_sql)
 
