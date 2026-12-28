@@ -45,8 +45,7 @@ class TestAudit(unittest.TestCase, DbTestBase):
 
     def test_no_instead_rules_on_tww_app_views(self):
         with self.conn.cursor() as cur:
-            cur.execute(
-                """
+            cur.execute("""
                 SELECT n.nspname || '.' || c.relname, r.rulename, r.ev_type
                 FROM pg_catalog.pg_rewrite r
                 JOIN pg_catalog.pg_class c ON c.oid = r.ev_class
@@ -57,8 +56,7 @@ class TestAudit(unittest.TestCase, DbTestBase):
                   AND r.ev_type IN ('2', '3', '4')
                   AND r.ev_enabled <> 'D'
                 ORDER BY c.relname, r.rulename
-                """
-            )
+                """)
             rules = cur.fetchall()
         self.assertEqual(
             rules,
@@ -74,15 +72,13 @@ class TestAudit(unittest.TestCase, DbTestBase):
         self.assertEqual(warnings, [])
 
         with self.conn.cursor() as cur:
-            cur.execute(
-                """
+            cur.execute("""
                 SELECT t.tgname
                 FROM pg_catalog.pg_trigger t
                 WHERE t.tgrelid = 'tww_app.vw_tww_reach'::regclass
                   AND NOT t.tgisinternal
                 ORDER BY t.tgname
-                """
-            )
+                """)
             trigger_names = [row[0] for row in cur.fetchall()]
         self.assertIn("audit_trigger_row", trigger_names)
         self.assertIn("vw_tww_reach_delete", trigger_names)
@@ -125,8 +121,7 @@ class TestAudit(unittest.TestCase, DbTestBase):
 
     def test_audit_view_warns_on_instead_rule(self):
         with self.conn.cursor() as cur:
-            cur.execute(
-                """
+            cur.execute("""
                 CREATE VIEW tww_app.vw_test_audit_rule_warning AS
                 SELECT obj_id FROM tww_od.reach;
 
@@ -135,8 +130,7 @@ class TestAudit(unittest.TestCase, DbTestBase):
                   DO INSTEAD (
                     DELETE FROM tww_od.reach WHERE obj_id = OLD.obj_id;
                   );
-                """
-            )
+                """)
         warnings = self._capture_warnings(
             "SELECT tww_app.audit_view("
             "'tww_app.vw_test_audit_rule_warning', true, '{}'::text[], '{obj_id}'::text[])"
