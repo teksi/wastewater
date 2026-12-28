@@ -248,6 +248,8 @@ DECLARE
   stm_targets text = 'INSERT OR UPDATE OR DELETE';
   _q_txt text;
   _ignored_cols_snip text = '';
+  _bypass_rules text;
+  _bypass_ops text;
 
 BEGIN
     EXECUTE 'DROP TRIGGER IF EXISTS audit_trigger_row ON ' || target_view::text;
@@ -262,6 +264,32 @@ BEGIN
 		 quote_literal(audit_query_text) || _ignored_cols_snip || ');';
 	RAISE NOTICE '%',_q_txt;
 	EXECUTE _q_txt;
+
+    -- Warn if active DO INSTEAD rules on the view would bypass INSTEAD OF audit triggers
+    SELECT
+        string_agg(rulename, ', ' ORDER BY rulename),
+        string_agg(DISTINCT ev_op, ', ' ORDER BY ev_op)
+    INTO _bypass_rules, _bypass_ops
+    FROM (
+        SELECT
+            r.rulename::text AS rulename,
+            CASE r.ev_type
+                WHEN '2' THEN 'UPDATE'
+                WHEN '3' THEN 'INSERT'
+                WHEN '4' THEN 'DELETE'
+            END AS ev_op
+        FROM pg_catalog.pg_rewrite r
+        WHERE r.ev_class = target_view
+          AND r.is_instead
+          AND r.rulename <> '_RETURN'
+          AND r.ev_type IN ('2', '3', '4')
+          AND r.ev_enabled <> 'D'
+    ) rules;
+
+    IF _bypass_rules IS NOT NULL THEN
+        RAISE WARNING '[tww_app.audit_view] View % has DO INSTEAD rule(s) (%) that bypass INSTEAD OF audit triggers for % operations. Replace with INSTEAD OF triggers to enable auditing.',
+            target_view::text, _bypass_rules, _bypass_ops;
+    END IF;
 
     -- store uid columns if not already present
   IF (select count(*) from tww_sys.logged_relations where relation_name = (select target_view)::text AND  uid_column= (select unnest(uid_cols))::text) = 0 THEN
